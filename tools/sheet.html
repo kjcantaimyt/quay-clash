@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quay Clash — sprite sheet</title>
+<style>body{background:#241c30;color:#f4f0e8;font:14px monospace;margin:16px}canvas{image-rendering:pixelated;display:block;margin:8px 0}</style></head>
+<body><h3>Baked pose sheets (drawn from code). Right-click → Save image to export PNG.</h3><div id="out"></div>
+<script type="module">
+import { sheet, SPRITE_ORIGIN } from '../src/render/sprites.js';
+import { drawPortrait } from '../src/render/portraits.js';
+const out = document.getElementById('out');
+const zoom = Number(new URLSearchParams(location.search).get('zoom') || 3);
+for (const id of ['ato', 'adjoa', 'efua', 'yaw', 'kwame', 'akua']) {
+  const frames = sheet(id), cols = 10, cell = 72;
+  const cv = document.createElement('canvas'); cv.width = cols * cell; cv.height = Math.ceil(frames.length / cols) * cell + 40;
+  const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+  c.fillStyle = '#3a2e44'; c.fillRect(0, 0, cv.width, cv.height);
+  frames.forEach((f, i) => {
+    const x = (i % cols) * cell, y = ((i / cols) | 0) * cell;
+    c.fillStyle = (i + ((i / cols) | 0)) % 2 ? '#4c3c52' : '#3a2e44'; c.fillRect(x, y, cell, cell);
+    c.drawImage(f.img, x + cell / 2 - SPRITE_ORIGIN.x, y + cell - 6 - SPRITE_ORIGIN.y);
+    c.fillStyle = '#f4f0e8'; c.font = '7px monospace'; c.fillText(f.key, x + 2, y + 8);
+  });
+  cv.style.width = cv.width * zoom / 2 + 'px';
+  out.append(Object.assign(document.createElement('div'), { textContent: id }), cv);
+  const pc = document.createElement('canvas'); pc.width = 80; pc.height = 40; const p = pc.getContext('2d');
+  drawPortrait(p, id, 0, 0, 'normal'); drawPortrait(p, id, 40, 0, 'hurt');
+  pc.style.width = 80 * zoom * 2 + 'px'; out.append(pc);
+}
+</script></body></html>

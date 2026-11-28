@@ -1,0 +1,563 @@
+{
+ "generated": "2026-11-28",
+ "placeholder": true,
+ "engine": "Windows OneCore TTS (George/Hazel/Susan) + tools/process-voices.mjs",
+ "clips": {
+  "ato.intro": [
+   {
+    "file": "ato.intro.0.wav",
+    "text": "Hands up. Chin down. Let's work.",
+    "speaker": "ATO",
+    "dur": 4.03
+   },
+   {
+    "file": "ato.intro.1.wav",
+    "text": "Another student who won't listen.",
+    "speaker": "ATO",
+    "dur": 1.89
+   }
+  ],
+  "ato.exert": [
+   {
+    "file": "ato.exert.0.wav",
+    "text": "Hah!",
+    "speaker": "ATO",
+    "dur": 0.35
+   },
+   {
+    "file": "ato.exert.1.wav",
+    "text": "Hup!",
+    "speaker": "ATO",
+    "dur": 0.4
+   },
+   {
+    "file": "ato.exert.2.wav",
+    "text": "Ha!",
+    "speaker": "ATO",
+    "dur": 0.36
+   }
+  ],
+  "ato.hurt": [
+   {
+    "file": "ato.hurt.0.wav",
+    "text": "Oof!",
+    "speaker": "ATO",
+    "dur": 0.61
+   },
+   {
+    "file": "ato.hurt.1.wav",
+    "text": "Argh!",
+    "speaker": "ATO",
+    "dur": 0.26
+   }
+  ],
+  "ato.super": [
+   {
+    "file": "ato.super.0.wav",
+    "text": "Seabreak Rush!",
+    "speaker": "ATO",
+    "dur": 1.03
+   }
+  ],
+  "ato.win": [
+   {
+    "file": "ato.win.0.wav",
+    "text": "Back to the bag. Again.",
+    "speaker": "ATO",
+    "dur": 2.23
+   },
+   {
+    "file": "ato.win.1.wav",
+    "text": "The old way still works.",
+    "speaker": "ATO",
+    "dur": 1.46
+   }
+  ],
+  "adjoa.intro": [
+   {
+    "file": "adjoa.intro.0.wav",
+    "text": "Delivery for you. Sign here.",
+    "speaker": "ADJOA",
+    "dur": 2.37
+   },
+   {
+    "file": "adjoa.intro.1.wav",
+    "text": "Keep up, Coach.",
+    "speaker": "ADJOA",
+    "dur": 1.23
+   }
+  ],
+  "adjoa.exert": [
+   {
+    "file": "adjoa.exert.0.wav",
+    "text": "Hyah!",
+    "speaker": "ADJOA",
+    "dur": 0.45
+   },
+   {
+    "file": "adjoa.exert.1.wav",
+    "text": "Ha!",
+    "speaker": "ADJOA",
+    "dur": 0.32
+   },
+   {
+    "file": "adjoa.exert.2.wav",
+    "text": "Hup!",
+    "speaker": "ADJOA",
+    "dur": 0.45
+   }
+  ],
+  "adjoa.hurt": [
+   {
+    "file": "adjoa.hurt.0.wav",
+    "text": "Ugh!",
+    "speaker": "ADJOA",
+    "dur": 0.23
+   },
+   {
+    "file": "adjoa.hurt.1.wav",
+    "text": "Ah!",
+    "speaker": "ADJOA",
+    "dur": 0.23
+   }
+  ],
+  "adjoa.super": [
+   {
+    "file": "adjoa.super.0.wav",
+    "text": "Rush hour!",
+    "speaker": "ADJOA",
+    "dur": 0.63
+   }
+  ],
+  "adjoa.win": [
+   {
+    "file": "adjoa.win.0.wav",
+    "text": "Delivered. On time.",
+    "speaker": "ADJOA",
+    "dur": 1.97
+   },
+   {
+    "file": "adjoa.win.1.wav",
+    "text": "Told you my feet were faster.",
+    "speaker": "ADJOA",
+    "dur": 1.73
+   }
+  ],
+  "efua.intro": [
+   {
+    "file": "efua.intro.0.wav",
+    "text": "Stand clear of the live wire.",
+    "speaker": "EFUA",
+    "dur": 1.96
+   },
+   {
+    "file": "efua.intro.1.wav",
+    "text": "This harbour runs on my current.",
+    "speaker": "EFUA",
+    "dur": 2.08
+   }
+  ],
+  "efua.exert": [
+   {
+    "file": "efua.exert.0.wav",
+    "text": "Hah!",
+    "speaker": "EFUA",
+    "dur": 0.37
+   },
+   {
+    "file": "efua.exert.1.wav",
+    "text": "Yah!",
+    "speaker": "EFUA",
+    "dur": 0.33
+   },
+   {
+    "file": "efua.exert.2.wav",
+    "text": "Hup!",
+    "speaker": "EFUA",
+    "dur": 0.51
+   }
+  ],
+  "efua.hurt": [
+   {
+    "file": "efua.hurt.0.wav",
+    "text": "Ow!",
+    "speaker": "EFUA",
+    "dur": 0.27
+   },
+   {
+    "file": "efua.hurt.1.wav",
+    "text": "Augh!",
+    "speaker": "EFUA",
+    "dur": 0.44
+   }
+  ],
+  "efua.super": [
+   {
+    "file": "efua.super.0.wav",
+    "text": "Blackout grid!",
+    "speaker": "EFUA",
+    "dur": 1
+   }
+  ],
+  "efua.win": [
+   {
+    "file": "efua.win.0.wav",
+    "text": "Power restored.",
+    "speaker": "EFUA",
+    "dur": 0.98
+   },
+   {
+    "file": "efua.win.1.wav",
+    "text": "You should have read the warning sign.",
+    "speaker": "EFUA",
+    "dur": 1.92
+   }
+  ],
+  "yaw.intro": [
+   {
+    "file": "yaw.intro.0.wav",
+    "text": "You're listening to Nsuo FM, 98.3!",
+    "speaker": "NANA YAW",
+    "dur": 2.56
+   },
+   {
+    "file": "yaw.intro.1.wav",
+    "text": "Caller, you are live on air.",
+    "speaker": "NANA YAW",
+    "dur": 1.22
+   }
+  ],
+  "yaw.exert": [
+   {
+    "file": "yaw.exert.0.wav",
+    "text": "Ho!",
+    "speaker": "NANA YAW",
+    "dur": 0.27
+   },
+   {
+    "file": "yaw.exert.1.wav",
+    "text": "Hey!",
+    "speaker": "NANA YAW",
+    "dur": 0.27
+   },
+   {
+    "file": "yaw.exert.2.wav",
+    "text": "Hah!",
+    "speaker": "NANA YAW",
+    "dur": 0.3
+   }
+  ],
+  "yaw.hurt": [
+   {
+    "file": "yaw.hurt.0.wav",
+    "text": "Oh!",
+    "speaker": "NANA YAW",
+    "dur": 0.21
+   },
+   {
+    "file": "yaw.hurt.1.wav",
+    "text": "Ugh!",
+    "speaker": "NANA YAW",
+    "dur": 0.18
+   }
+  ],
+  "yaw.super": [
+   {
+    "file": "yaw.super.0.wav",
+    "text": "We are on air!",
+    "speaker": "NANA YAW",
+    "dur": 0.56
+   }
+  ],
+  "yaw.win": [
+   {
+    "file": "yaw.win.0.wav",
+    "text": "And that's the news tonight.",
+    "speaker": "NANA YAW",
+    "dur": 1.19
+   },
+   {
+    "file": "yaw.win.1.wav",
+    "text": "Ei! What a show, chale!",
+    "speaker": "NANA YAW",
+    "dur": 2.18
+   }
+  ],
+  "kwame.intro": [
+   {
+    "file": "kwame.intro.0.wav",
+    "text": "Good wood does not hurry.",
+    "speaker": "KWAME",
+    "dur": 1.38
+   },
+   {
+    "file": "kwame.intro.1.wav",
+    "text": "Mind the plank, young one.",
+    "speaker": "KWAME",
+    "dur": 1.97
+   }
+  ],
+  "kwame.exert": [
+   {
+    "file": "kwame.exert.0.wav",
+    "text": "Hmph!",
+    "speaker": "KWAME",
+    "dur": 1.09
+   },
+   {
+    "file": "kwame.exert.1.wav",
+    "text": "Hah!",
+    "speaker": "KWAME",
+    "dur": 0.4
+   },
+   {
+    "file": "kwame.exert.2.wav",
+    "text": "Hup!",
+    "speaker": "KWAME",
+    "dur": 0.43
+   }
+  ],
+  "kwame.hurt": [
+   {
+    "file": "kwame.hurt.0.wav",
+    "text": "Hrrgh!",
+    "speaker": "KWAME",
+    "dur": 1.17
+   },
+   {
+    "file": "kwame.hurt.1.wav",
+    "text": "Oof!",
+    "speaker": "KWAME",
+    "dur": 0.67
+   }
+  ],
+  "kwame.super": [
+   {
+    "file": "kwame.super.0.wav",
+    "text": "Launch day!",
+    "speaker": "KWAME",
+    "dur": 0.78
+   }
+  ],
+  "kwame.win": [
+   {
+    "file": "kwame.win.0.wav",
+    "text": "Seaworthy.",
+    "speaker": "KWAME",
+    "dur": 0.73
+   },
+   {
+    "file": "kwame.win.1.wav",
+    "text": "Sanded, sealed, and sent out to sea.",
+    "speaker": "KWAME",
+    "dur": 3
+   }
+  ],
+  "akua.intro": [
+   {
+    "file": "akua.intro.0.wav",
+    "text": "Mind where you step, my dear.",
+    "speaker": "AKUA",
+    "dur": 2.31
+   },
+   {
+    "file": "akua.intro.1.wav",
+    "text": "My peppers need watering. Be quick.",
+    "speaker": "AKUA",
+    "dur": 3.65
+   }
+  ],
+  "akua.exert": [
+   {
+    "file": "akua.exert.0.wav",
+    "text": "Hah!",
+    "speaker": "AKUA",
+    "dur": 0.4
+   },
+   {
+    "file": "akua.exert.1.wav",
+    "text": "Mm!",
+    "speaker": "AKUA",
+    "dur": 0.85
+   },
+   {
+    "file": "akua.exert.2.wav",
+    "text": "Yah!",
+    "speaker": "AKUA",
+    "dur": 0.37
+   }
+  ],
+  "akua.hurt": [
+   {
+    "file": "akua.hurt.0.wav",
+    "text": "Ah!",
+    "speaker": "AKUA",
+    "dur": 0.28
+   },
+   {
+    "file": "akua.hurt.1.wav",
+    "text": "Ooh!",
+    "speaker": "AKUA",
+    "dur": 0.28
+   }
+  ],
+  "akua.super": [
+   {
+    "file": "akua.super.0.wav",
+    "text": "Harvest season!",
+    "speaker": "AKUA",
+    "dur": 1.35
+   }
+  ],
+  "akua.win": [
+   {
+    "file": "akua.win.0.wav",
+    "text": "Everything grows in its time.",
+    "speaker": "AKUA",
+    "dur": 2.09
+   },
+   {
+    "file": "akua.win.1.wav",
+    "text": "Now, help me carry these baskets.",
+    "speaker": "AKUA",
+    "dur": 2.93
+   }
+  ],
+  "ann.round1": [
+   {
+    "file": "ann.round1.0.wav",
+    "text": "Round one.",
+    "speaker": "ANNOUNCER",
+    "dur": 0.83
+   }
+  ],
+  "ann.round2": [
+   {
+    "file": "ann.round2.0.wav",
+    "text": "Round two.",
+    "speaker": "ANNOUNCER",
+    "dur": 0.74
+   }
+  ],
+  "ann.round3": [
+   {
+    "file": "ann.round3.0.wav",
+    "text": "Round three.",
+    "speaker": "ANNOUNCER",
+    "dur": 0.85
+   }
+  ],
+  "ann.round4": [
+   {
+    "file": "ann.round4.0.wav",
+    "text": "Round four.",
+    "speaker": "ANNOUNCER",
+    "dur": 0.76
+   }
+  ],
+  "ann.round5": [
+   {
+    "file": "ann.round5.0.wav",
+    "text": "Round five.",
+    "speaker": "ANNOUNCER",
+    "dur": 0.92
+   }
+  ],
+  "ann.final": [
+   {
+    "file": "ann.final.0.wav",
+    "text": "Final round!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.07
+   }
+  ],
+  "ann.fight": [
+   {
+    "file": "ann.fight.0.wav",
+    "text": "Fight!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.53
+   }
+  ],
+  "ann.ko": [
+   {
+    "file": "ann.ko.0.wav",
+    "text": "K.O.!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.9
+   }
+  ],
+  "ann.doubleko": [
+   {
+    "file": "ann.doubleko.0.wav",
+    "text": "Double K.O.!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.26
+   }
+  ],
+  "ann.time": [
+   {
+    "file": "ann.time.0.wav",
+    "text": "Time!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.48
+   }
+  ],
+  "ann.draw": [
+   {
+    "file": "ann.draw.0.wav",
+    "text": "Draw game.",
+    "speaker": "ANNOUNCER",
+    "dur": 0.79
+   }
+  ],
+  "ann.win.ato": [
+   {
+    "file": "ann.win.ato.0.wav",
+    "text": "Anchor wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.97
+   }
+  ],
+  "ann.win.adjoa": [
+   {
+    "file": "ann.win.adjoa.0.wav",
+    "text": "Spokes wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.16
+   }
+  ],
+  "ann.win.efua": [
+   {
+    "file": "ann.win.efua.0.wav",
+    "text": "Live Wire wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.3
+   }
+  ],
+  "ann.win.yaw": [
+   {
+    "file": "ann.win.yaw.0.wav",
+    "text": "Big Signal wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.29
+   }
+  ],
+  "ann.win.kwame": [
+   {
+    "file": "ann.win.kwame.0.wav",
+    "text": "Keel wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.92
+   }
+  ],
+  "ann.win.akua": [
+   {
+    "file": "ann.win.akua.0.wav",
+    "text": "Green Thumb wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.33
+   }
+  ]
+ }
+}

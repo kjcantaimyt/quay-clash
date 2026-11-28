@@ -1,0 +1,4 @@
+PASS arena 8 room MMSDV chars=adjoa,kwame 2 matches (rematch ok) final wins=0,2 stage agreed host=8 guest=8 hashes=232 rollbacks=875 maxRb=5 supers=47 specials=161 190s
+PASS arena 9 room Z3MF3 chars=efua,akua 2 matches (rematch ok) final wins=0,2 stage agreed host=9 guest=9 hashes=257 rollbacks=983 maxRb=7 supers=40 specials=209 191s
+PASS arena 7 room 7MWSP chars=ato,yaw 2 matches (rematch ok) final wins=2,1 stage agreed host=7 guest=7 hashes=368 rollbacks=1448 maxRb=5 supers=49 specials=275 239s
+all 3 arenas: full match + rematch online, no desync

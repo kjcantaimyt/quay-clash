@@ -1,0 +1,19 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+body { display: flex; align-items: center; justify-content: center; }
+#game { image-rendering: pixelated; image-rendering: crisp-edges; display: block; outline: none; }
+
+/* ── touch controls (landscape) ── */
+#touch { position: fixed; inset: 0; pointer-events: none; font: bold 3.2vmin/1 ui-monospace, monospace; color: #f4f0e8; z-index: 5; }
+#touch .stick { position: absolute; left: max(3vmin, env(safe-area-inset-left)); bottom: 5vmin; width: 34vmin; height: 34vmin; border-radius: 50%;
+  background: rgba(20, 14, 30, .38); border: .5vmin solid rgba(244, 240, 232, .35); pointer-events: auto; touch-action: none; }
+#touch .knob { position: absolute; left: 50%; top: 50%; width: 14vmin; height: 14vmin; border-radius: 50%; background: rgba(244, 240, 232, .55); transform: translate(-50%, -50%); }
+#touch .btns { position: absolute; right: max(3vmin, env(safe-area-inset-right)); bottom: 5vmin; display: grid; grid-template-columns: repeat(3, 14vmin); grid-gap: 2.4vmin; pointer-events: auto; }
+#touch .tb { width: 14vmin; height: 14vmin; border-radius: 50%; display: flex; align-items: center; justify-content: center; touch-action: none;
+  background: rgba(20, 14, 30, .45); border: .6vmin solid var(--c); box-sizing: border-box; }
+#touch .tb.on { background: var(--c); color: #120c1a; }
+#touch .tpause { position: absolute; top: max(2vmin, env(safe-area-inset-top)); right: max(3vmin, env(safe-area-inset-right)); width: 10vmin; height: 8vmin; border-radius: 2vmin;
+  display: flex; align-items: center; justify-content: center; background: rgba(20, 14, 30, .5); border: .4vmin solid rgba(244, 240, 232, .4); pointer-events: auto; }
+#touch .tpause.on { background: #f4f0e8; color: #120c1a; }
+#touch .rotate { display: none; position: absolute; inset: 0; background: #120c1a; color: #fff27a; align-items: center; justify-content: center; text-align: center; font-size: 5vmin; pointer-events: auto; }
+#touch .rotate small { color: #c8bfc4; font-size: 3vmin; }
+@media (orientation: portrait) and (pointer: coarse) { #touch .rotate { display: flex; } }

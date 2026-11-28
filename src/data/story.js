@@ -1,0 +1,86 @@
+// Character and setting writing. Port Nsuo and everyone in it are fictional.
+export const CITY = {
+  name: 'PORT NSUO',
+  blurb: 'A fictional Atlantic port city in present-day West Africa. Its oldest district, Old Quay, grew up around a whitewashed fort and a red-and-white lighthouse.',
+};
+
+export const BIOS = [
+  { id: 'ato', name: 'ATO QUAYE', nick: 'ANCHOR', age: 54, job: 'DOCKSIDE BOXING COACH',
+    lines: ['Runs Seabreak Boxing Club in an old', 'net shed by the fish market. Needs', 'the roof fixed before the rains.'],
+    style: 'CLOSE-RANGE PRESSURE', plan: 'Walk in behind a +3 jab; block to store impact, then release it.',
+    weak: 'Short reach; a whiffed Impact Release is punished.', combo: '2L > 5L > 5H > FWD+S' },
+  { id: 'adjoa', name: 'ADJOA MENSAH', nick: 'SPOKES', age: 23, job: 'BICYCLE COURIER',
+    lines: ['Rides a bamboo bike for the Nsuo', "Express co-op. Was Ato's best junior", 'boxer until she quit at 17 to ride.'],
+    style: 'FOOTWORK + LONG KICKS', plan: 'Hold max range; Updraft and Wind Burst to cross the screen.',
+    weak: 'Low health; lands slowly after a burst.', combo: '2L > 5H > DOWN+S' },
+  { id: 'efua', name: 'EFUA OWUSU', nick: 'LIVE WIRE', age: 31, job: 'HARBOUR ELECTRICIAN',
+    lines: ['Keeps the cranes at Berth 9 lit on', 'the night shift. Calm, exact, and', 'tired of people ignoring signs.'],
+    style: 'LANE CONTROL', plan: 'Plant a Live Node, then fight around its zap rhythm.',
+    weak: 'Node breaks to any hit; goes dark if she is pushed away.', combo: '5L > 5H > FWD+S' },
+  { id: 'yaw', name: 'NANA YAW DARKO', nick: 'BIG SIGNAL', age: 45, job: 'COMMUNITY RADIO HOST',
+    lines: ['Hosts the late call-in show on', 'Nsuo FM 98.3. Knows every rumour', 'in Old Quay, and repeats most.'],
+    style: 'MIDRANGE PULSES', plan: 'Roll Sound Pulses along the floor and punish the jump.',
+    weak: 'Pulses are jumpable; slow up close.', combo: '2L > 5L > 5H > S' },
+  { id: 'kwame', name: 'KWAME TETTEH', nick: 'KEEL', age: 63, job: 'BOATBUILDER',
+    lines: ['Carves fishing canoes from wawa logs', "on his family's beach yard. Slow to", 'anger. Slower to fall over.'],
+    style: 'HEAVY GRAPPLER', plan: 'Raise a Plank Barrier, walk in, Keel Haul.',
+    weak: 'Slow walk and jump; barrier rots in 2s.', combo: '2L > 5L > 5H > DOWN+S' },
+  { id: 'akua', name: 'AKUA SARPONG', nick: 'GREEN THUMB', age: 67, job: 'ROOFTOP GARDENER',
+    lines: ['Grows peppers, okra and garden eggs', 'in old tyres on a roof above the', 'market. Sells to every chop bar.'],
+    style: 'TRAPS + PLANNING', plan: 'Seed a Vine Trap where they must walk, then punish.',
+    weak: 'Sprout is visible for 45f; low health.', combo: 'TRAP > 2L > 5H > DOWN+S' },
+];
+
+// Rivalry exchanges (first line: left fighter, second: right fighter)
+const R = {
+  'ato-adjoa': ['You had the best jab I ever taught. You traded it for a bicycle.', 'Still shouting "hands up", Coach? Watch my feet.'],
+  'ato-efua': ['Your cables run across my gym roof, Efua.', 'And your gym runs on my power, Coach.'],
+  'ato-yaw': ['You told the whole city my boxers were finished.', 'I said "struggling", Ato. On air. Twice.'],
+  'ato-kwame': ['Old man, you promised me timber for the ring posts.', 'Good wood does not hurry. Neither do old men.'],
+  'ato-akua': ['Auntie, your tyres are blocking my ring.', 'Your boxers break my peppers with their skipping.'],
+  'adjoa-efua': ['The crane gate is shut again. I have parcels!', 'Then you wait like everybody else.'],
+  'adjoa-yaw': ['You called my co-op "a gang of bicycles" on air.', 'Correct me, then. Live. Right now.'],
+  'adjoa-kwame': ['Uncle, the co-op needs a boat for the lagoon run.', 'Win this, and I will think about it.'],
+  'adjoa-akua': ['Your pepper order is late because your stairs are a maze.', 'My stairs keep thieves and lazy couriers out.'],
+  'efua-yaw': ['Your transmitter keeps tripping my breakers.', 'Your breakers keep cutting my show.'],
+  'efua-kwame': ['You took my good cable for tying canoes.', 'It was the best rope on the beach.'],
+  'efua-akua': ['You water your garden straight onto my junction box.', 'And you string wires through my okra.'],
+  'yaw-kwame': ['Kwame! One interview for the Friday show.', 'Talk is cheap. Canoes are not.'],
+  'yaw-akua': ['Auntie Akua, the listeners want your secret.', 'The secret is minding my own business.'],
+  'kwame-akua': ['Akua, your vines are in my wawa logs again.', 'Your logs are in my vines, Kwame.'],
+};
+const MIRROR = {
+  ato: ['Another old man in a red jacket?', 'Show me your guard.'],
+  adjoa: ['Two couriers, one parcel.', 'Last one standing delivers.'],
+  efua: ['Which one of us is earthed?', 'Not you.'],
+  yaw: ['Two hosts, one frequency.', 'Clear the air.'],
+  kwame: ['Same hands, same hammer.', 'Different wood.'],
+  akua: ['Two gardeners on one roof?', 'Only one of us is pruning today.'],
+};
+export function quotesFor(a, b) {
+  const ia = BIOS[a].id, ib = BIOS[b].id;
+  if (a === b) return MIRROR[ia];
+  if (R[`${ia}-${ib}`]) return R[`${ia}-${ib}`];
+  const q = R[`${ib}-${ia}`];
+  return [q[1], q[0]];
+}
+
+// Arcade endings
+export const ENDINGS = {
+  ato: ['The purse from Lantern Quay fixed the roof before the first storm.', 'Adjoa came by with a sack of new skipping ropes, "for the kids".', 'He hung her old gloves above the ring, next to the champions.', 'He still says she drops her left hand.'],
+  adjoa: ['Nsuo Express opened its workshop in a shipping container by the lorry park.', 'Ato sent two of his boxers to learn bike repairs.', 'She sends him a parcel every Friday. It is always a jab, wrapped in tape.'],
+  efua: ['With the prize she bought proper breakers for the whole of Old Quay.', 'Nana Yaw announced it on air as "the night the lights stayed on".', 'For once, everyone read the warning signs.'],
+  yaw: ['Nsuo FM broadcast the final bout live to every speaker in the city.', 'The call-in lines stayed busy until sunrise.', 'He still has not let anyone else get a word in.'],
+  kwame: ['He launched a new canoe on Monday, painted with a line from the fight.', 'Ato got his timber. Adjoa got her lagoon boat. Nobody hurried.', 'The canoe is called "Slow Wins".'],
+  akua: ['She spent the prize on water tanks for three rooftops on her street.', 'Every chop bar in Old Quay now buys her peppers first.', 'Ato pays in skipping lessons for her grandchildren.'],
+};
+
+// Signature power / special descriptions shown in move lists (inputs added at runtime)
+export const SPECIAL_NOTES = {
+  ato: { sp: 'Signature: release stored impact (pips). 2+ = knockdown.', spF: 'Lunging hook; slips through projectiles.', spD: 'Counter stance; catches strikes.', su: 'Charging straight. Invincible start.' },
+  adjoa: { sp: 'Signature: wind-assisted leap.', jS: 'Signature (air): one wind dash per jump; slow landing after.', spF: 'Throws a parcel projectile.', spD: 'Invincible rising spin kick.', su: 'Dashing kick flurry across the screen.' },
+  efua: { sp: 'Signature: plant one node; it zaps its lane in rhythm.', spF: 'Long lightning lash.', spD: 'Anti-air spark; detonates your node.', su: 'Lightning strikes where the opponent stands.' },
+  yaw: { sp: 'Signature: sound pulse rolls along the floor. Jumpable.', spF: 'Point-blank feedback blast, big pushback.', spD: 'Hopping overhead mic drop.', su: 'A tall broadcast wave across the screen.' },
+  kwame: { sp: 'Signature: timber barrier, stops 3 hits, rots in 2s.', spF: 'Slow, huge command throw (beats guard).', spD: 'Overhead mallet slam.', su: 'Unblockable super grab.' },
+  akua: { sp: 'Signature: seed a vine trap; arms after a visible sprout.', spF: 'Arcing pepper pod.', spD: 'Thorn hedge anti-air.', su: 'A wave of vines along the floor. Jumpable.' },
+};

@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quay Clash — hitbox viewer</title>
+<style>body{background:#120c1a;color:#f4f0e8;font:12px monospace;margin:12px}canvas{image-rendering:pixelated;margin:4px;border:1px solid #463a54}</style></head>
+<body><div>Every move at its first active frame (red = hitbox, green = hurtbox, grey = invulnerable, blue = projectile-invulnerable, white = pushbox). Data: src/data/fighters.js</div><div id="out"></div>
+<script type="module">
+import { createMatch, resetRound, S, SUB, FD, hurtboxes, activeHitbox, pushbox } from '../src/sim/sim.js';
+import { drawFighter } from '../src/render/sprites.js';
+import { drawText } from '../src/render/font.js';
+const out = document.getElementById('out');
+const box = (c, b, col, ox, gy) => { c.strokeStyle = col; c.lineWidth = 1; c.strokeRect(Math.round(b.l / SUB - ox) + 0.5, Math.round(gy - b.t / SUB) + 0.5, Math.round((b.r - b.l) / SUB) - 1, Math.round((b.t - b.b) / SUB) - 1); };
+for (let ch = 0; ch < 2; ch++) for (const key of ['5L', '5H', '2L', '2H', 'jL', 'jH', 'sp1', 'sp2']) {
+  const s = createMatch({ chars: [ch, 1 - ch], training: 1 });
+  resetRound(s, { gap: 70 * SUB });
+  const f = s.p[0], m = FD[ch].moves[key];
+  f.st = S.ATTACK; f.mv = key; f.mf = m.startup + 1; f.cr = m.crouch ? 1 : 0;
+  if (m.air) f.y = 30 * SUB;
+  if (key === 'sp2' && ch === 1) f.y = 24 * SUB;
+  const cv = document.createElement('canvas'); cv.width = 120; cv.height = 100; cv.style.width = '360px';
+  const c = cv.getContext('2d'); c.fillStyle = '#2a2236'; c.fillRect(0, 0, 120, 100);
+  const ox = f.x / SUB - 40, gy = 92;
+  c.fillStyle = '#3c3242'; c.fillRect(0, gy, 120, 8);
+  drawFighter(c, s.p[1], s.p[1].x / SUB - ox, gy, 0);
+  drawFighter(c, f, f.x / SUB - ox, gy - f.y / SUB, 0);
+  box(c, pushbox(f), '#c8bfc4', ox, gy);
+  for (const h of hurtboxes(f)) box(c, h, f.inv ? '#8a8090' : f.pinv ? '#4aa8e8' : '#5ad06a', ox, gy);
+  for (const h of hurtboxes(s.p[1])) box(c, h, '#5ad06a', ox, gy);
+  const hb = activeHitbox(f); if (hb) box(c, hb, '#ff4a4a', ox, gy);
+  drawText(c, FD[ch].id + ' ' + key, 2, 2, '#f4f0e8');
+  out.appendChild(cv);
+}
+</script></body></html>

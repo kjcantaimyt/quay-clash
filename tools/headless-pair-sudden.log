@@ -1,0 +1,3 @@
+PASS arena 2 room 8H6ZN chars=ato,yaw 2 matches (rematch ok) final wins=0,1 stage agreed host=2 guest=2 hashes=103 rollbacks=409 maxRb=6 supers=0 specials=98 61s
+PASS arena 6 room SJGBQ chars=adjoa,kwame 2 matches (rematch ok) final wins=1,0 stage agreed host=6 guest=6 hashes=111 rollbacks=401 maxRb=7 supers=0 specials=73 61s
+all 2 arenas: full match + rematch online, no desync

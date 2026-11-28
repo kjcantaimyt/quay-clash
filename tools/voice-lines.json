@@ -1,0 +1,59 @@
+{
+  "_note": "Original script for Quay Clash. Placeholder synthesis uses the Windows OneCore voices (George, Hazel, Susan) via tools/gen-voices.ps1; replace with recorded actors before release. pitch/rate are SSML prosody values.",
+  "speakers": {
+    "ato":   { "name": "ATO",       "voice": "Microsoft George", "pitch": "-14%", "rate": "0.9" },
+    "adjoa": { "name": "ADJOA",     "voice": "Microsoft Susan",  "pitch": "+6%",  "rate": "1.15" },
+    "efua":  { "name": "EFUA",      "voice": "Microsoft Hazel",  "pitch": "-4%",  "rate": "1.0" },
+    "yaw":   { "name": "NANA YAW",  "voice": "Microsoft George", "pitch": "+6%",  "rate": "1.15" },
+    "kwame": { "name": "KWAME",     "voice": "Microsoft George", "pitch": "-24%", "rate": "0.8" },
+    "akua":  { "name": "AKUA",      "voice": "Microsoft Hazel",  "pitch": "+8%",  "rate": "0.85" },
+    "ann":   { "name": "ANNOUNCER", "voice": "Microsoft Susan",  "pitch": "-12%", "rate": "0.95" }
+  },
+  "lines": {
+    "ato.intro":   ["Hands up. Chin down. Let's work.", "Another student who won't listen."],
+    "ato.exert":   ["Hah!", "Hup!", "Ha!"],
+    "ato.hurt":    ["Oof!", "Argh!"],
+    "ato.super":   ["Seabreak Rush!"],
+    "ato.win":     ["Back to the bag. Again.", "The old way still works."],
+
+    "adjoa.intro": ["Delivery for you. Sign here.", "Keep up, Coach."],
+    "adjoa.exert": ["Hyah!", "Ha!", "Hup!"],
+    "adjoa.hurt":  ["Ugh!", "Ah!"],
+    "adjoa.super": ["Rush hour!"],
+    "adjoa.win":   ["Delivered. On time.", "Told you my feet were faster."],
+
+    "efua.intro":  ["Stand clear of the live wire.", "This harbour runs on my current."],
+    "efua.exert":  ["Hah!", "Yah!", "Hup!"],
+    "efua.hurt":   ["Ow!", "Augh!"],
+    "efua.super":  ["Blackout grid!"],
+    "efua.win":    ["Power restored.", "You should have read the warning sign."],
+
+    "yaw.intro":   ["You're listening to Nsuo F M, ninety eight point three!", "Caller, you are live on air."],
+    "yaw.exert":   ["Ho!", "Hey!", "Hah!"],
+    "yaw.hurt":    ["Oh!", "Ugh!"],
+    "yaw.super":   ["We are on air!"],
+    "yaw.win":     ["And that's the news tonight.", "Ei! What a show, chale!"],
+
+    "kwame.intro": ["Good wood does not hurry.", "Mind the plank, young one."],
+    "kwame.exert": ["Hmph!", "Hah!", "Hup!"],
+    "kwame.hurt":  ["Hrrgh!", "Oof!"],
+    "kwame.super": ["Launch day!"],
+    "kwame.win":   ["Seaworthy.", "Sanded, sealed, and sent out to sea."],
+
+    "akua.intro":  ["Mind where you step, my dear.", "My peppers need watering. Be quick."],
+    "akua.exert":  ["Hah!", "Mm!", "Yah!"],
+    "akua.hurt":   ["Ah!", "Ooh!"],
+    "akua.super":  ["Harvest season!"],
+    "akua.win":    ["Everything grows in its time.", "Now, help me carry these baskets."],
+
+    "ann.round1": ["Round one."], "ann.round2": ["Round two."], "ann.round3": ["Round three."], "ann.round4": ["Round four."], "ann.round5": ["Round five."],
+    "ann.final":  ["Final round!"],
+    "ann.fight":  ["Fight!"],
+    "ann.ko":     ["K. O.!"],
+    "ann.doubleko": ["Double K. O.!"],
+    "ann.time":   ["Time!"],
+    "ann.draw":   ["Draw game."],
+    "ann.win.ato": ["Anchor wins!"], "ann.win.adjoa": ["Spokes wins!"], "ann.win.efua": ["Live Wire wins!"],
+    "ann.win.yaw": ["Big Signal wins!"], "ann.win.kwame": ["Keel wins!"], "ann.win.akua": ["Green Thumb wins!"]
+  }
+}

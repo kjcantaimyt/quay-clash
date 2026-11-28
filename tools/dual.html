@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quay Clash — two-client test</title>
+<style>
+body{background:#120c1a;color:#f4f0e8;font:12px monospace;margin:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap} iframe{width:640px;height:360px;border:1px solid #463a54;background:#000}
+#log{white-space:pre;margin-top:8px;max-height:220px;overflow:auto}
+</style></head>
+<body>
+<div>Two independent game clients (separate JS realms) connected through the selected transport.
+Query: ?bot=1 (both clients play themselves), &transport=relay|webrtc, &lat=, &jit=, &loss= (per-client outgoing impairment).</div>
+<div class="row"><iframe id="a"></iframe><iframe id="b"></iframe></div>
+<div id="log"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const pass = ['bot', 'lat', 'jit', 'loss', 'debug', 'relay', 'roundsec'].filter((k) => q.has(k)).map((k) => k + '=' + encodeURIComponent(q.get(k))).join('&');
+const tr = q.get('transport') || 'relay';
+localStorage.setItem('qc.settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('qc.settings') || '{}'), { transport: tr, debug: true })));
+document.getElementById('a').src = '../index.html?autohost=1&' + pass;
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+addEventListener('message', (e) => {
+  if (e.data && e.data.qc === 'code') { log('room code ' + e.data.code + ' via ' + tr); document.getElementById('b').src = '../index.html?join=' + e.data.code + '&' + pass + (q.has('fakeprotoB') ? '&fakeproto=' + q.get('fakeprotoB') : ''); }
+});
+window.report = () => ['a', 'b'].map((id) => {
+  const w = document.getElementById(id).contentWindow; const qc = w.__qc; const r = qc && qc.room;
+  if (!r) return { id, screen: qc && qc.screen && qc.screen.constructor.name };
+  const s = r.session;
+  return { id, status: r.status, err: r.error, match: r.matchId, rtt: Math.round(r.rtt), frame: s && s.frame, confirmed: s && s.lastRemote,
+    phase: s && s.state.phase, round: s && s.state.round, wins: s && s.state.wins, hp: s && s.state.p.map((p) => p.hp), stats: s && s.stats, desync: s && s.desync,
+    log: r.log.slice(-6) };
+});
+</script></body></html>

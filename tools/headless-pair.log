@@ -1,0 +1,8 @@
+PASS arena 2 room FFPKV chars=efua,akua 2 matches (rematch ok) final wins=0,2 stage agreed host=2 guest=2 hashes=235 rollbacks=803 maxRb=5 supers=47 specials=177 170s
+PASS arena 4 room 2THMZ chars=kwame,adjoa 2 matches (rematch ok) final wins=2,1 stage agreed host=4 guest=4 hashes=342 rollbacks=1169 maxRb=6 supers=30 specials=174 170s
+PASS arena 3 room P2D6B chars=yaw,ato 2 matches (rematch ok) final wins=2,0 stage agreed host=3 guest=3 hashes=231 rollbacks=830 maxRb=5 supers=35 specials=207 172s
+PASS arena 5 room 4VY35 chars=akua,efua 2 matches (rematch ok) final wins=0,2 stage agreed host=5 guest=5 hashes=232 rollbacks=747 maxRb=5 supers=47 specials=180 172s
+PASS arena 6 room XJVUW chars=ato,yaw 2 matches (rematch ok) final wins=2,0 stage agreed host=6 guest=6 hashes=237 rollbacks=816 maxRb=4 supers=37 specials=202 174s
+PASS arena 1 room C7QG5 chars=adjoa,kwame 2 matches (rematch ok) final wins=0,2 stage agreed host=1 guest=1 hashes=234 rollbacks=820 maxRb=5 supers=47 specials=166 176s
+PASS arena 0 room DP6BU chars=ato,yaw 2 matches (rematch ok) final wins=1,2 stage agreed host=0 guest=0 hashes=329 rollbacks=1262 maxRb=6 supers=51 specials=280 207s
+all 7 arenas: full match + rematch online, no desync

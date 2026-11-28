@@ -1,0 +1,142 @@
+{
+ "source": "Kenney.nl CC0 packs (Voiceover Pack: Fighter, Impact Sounds, Interface Sounds)",
+ "license": "CC0 1.0",
+ "slots": {
+  "hitLight": [
+   "impactpunch_medium_000.ogg",
+   "impactpunch_medium_001.ogg",
+   "impactpunch_medium_002.ogg",
+   "impactpunch_medium_003.ogg"
+  ],
+  "hitHeavy": [
+   "impactpunch_heavy_000.ogg",
+   "impactpunch_heavy_001.ogg",
+   "impactpunch_heavy_002.ogg",
+   "impactpunch_heavy_003.ogg"
+  ],
+  "block": [
+   "impactplate_light_000.ogg",
+   "impactplate_light_001.ogg",
+   "impactplate_light_002.ogg",
+   "impactplate_light_003.ogg"
+  ],
+  "thud": [
+   "impactsoft_heavy_000.ogg",
+   "impactsoft_heavy_001.ogg",
+   "impactsoft_heavy_002.ogg",
+   "impactsoft_heavy_003.ogg"
+  ],
+  "wood": [
+   "impactwood_medium_000.ogg",
+   "impactwood_medium_001.ogg",
+   "impactwood_medium_002.ogg",
+   "impactwood_medium_003.ogg"
+  ],
+  "woodBreak": [
+   "impactwood_heavy_000.ogg",
+   "impactwood_heavy_001.ogg",
+   "impactwood_heavy_002.ogg",
+   "impactwood_heavy_003.ogg"
+  ],
+  "land": [
+   "footstep_concrete_000.ogg",
+   "footstep_concrete_001.ogg",
+   "footstep_concrete_002.ogg",
+   "footstep_concrete_003.ogg"
+  ],
+  "zap": [
+   "impactmetal_light_000.ogg",
+   "impactmetal_light_001.ogg",
+   "impactmetal_light_002.ogg",
+   "impactmetal_light_003.ogg"
+  ],
+  "menuMove": [
+   "select_001.ogg",
+   "select_002.ogg",
+   "select_003.ogg",
+   "select_004.ogg"
+  ],
+  "menuOk": [
+   "confirmation_001.ogg",
+   "confirmation_002.ogg",
+   "confirmation_003.ogg",
+   "confirmation_004.ogg"
+  ],
+  "menuBack": [
+   "back_001.ogg",
+   "back_002.ogg",
+   "back_003.ogg",
+   "back_004.ogg"
+  ],
+  "menuError": [
+   "error_001.ogg",
+   "error_002.ogg",
+   "error_003.ogg",
+   "error_004.ogg"
+  ],
+  "ann.round1": [
+   "round_1.ogg"
+  ],
+  "ann.round2": [
+   "round_2.ogg"
+  ],
+  "ann.round3": [
+   "round_3.ogg"
+  ],
+  "ann.round4": [
+   "round_4.ogg"
+  ],
+  "ann.round5": [
+   "round_5.ogg"
+  ],
+  "ann.final": [
+   "final_round.ogg"
+  ],
+  "ann.fight": [
+   "fight.ogg"
+  ],
+  "ann.time": [
+   "time.ogg"
+  ],
+  "ann.draw": [
+   "it's_a_tie.ogg",
+   "tie.ogg"
+  ],
+  "ann.win": [
+   "winner.ogg"
+  ],
+  "ann.perfect": [
+   "flawless_victory.ogg"
+  ],
+  "ann.gameover": [
+   "game_over.ogg"
+  ],
+  "ann.select": [
+   "choose_your_character.ogg"
+  ],
+  "ann.arcade": [
+   "arcade_mode.ogg"
+  ],
+  "ann.survival": [
+   "survival_mode.ogg"
+  ],
+  "ann.versus": [
+   "battle_mode.ogg"
+  ],
+  "ann.sudden": [
+   "sudden_death.ogg"
+  ],
+  "ann.combo": [
+   "combo.ogg"
+  ],
+  "ann.ready": [
+   "prepare_yourself.ogg"
+  ],
+  "ann.youwin": [
+   "you_win.ogg"
+  ],
+  "ann.youlose": [
+   "you_lose.ogg"
+  ]
+ }
+}
