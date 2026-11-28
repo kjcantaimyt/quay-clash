@@ -1,6 +1,6 @@
 {
   "name": "quay-clash",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "Quay Clash — an original 8-bit 2D fighting game set in the fictional West African port city of Port Nsuo.",

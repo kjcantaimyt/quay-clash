@@ -30,7 +30,7 @@ Every fighter has two more specials, a follow-up (press Special again mid-move),
 - **Cinematic camera:** Super cutaways, push-ins on specials and KO zooms. Settings → CINEMATIC CAMERA (Full / Supers only / Off).
 - **Controllers:** press A on any controller to join. Rebind everything, set a stick dead zone, and see conflicts flagged. A controller that disconnects and reconnects returns to its own slot.
 - **Phones:** an installable web app (PWA) with touch controls. It works offline after the first load.
-- **Music:** an original soundtrack in West African styles: highlife and palm-wine guitar, afrobeat horns, kpanlogo, Ewe 12/8 bell ensembles and the gyil xylophone. It's played by synthesized bells, shekere, djembe and talking drum, with no recordings. Every arena has its own track.
+- **Music:** an original **afrobeats** soundtrack made in the browser, with a different flavour per arena: afro-pop, amapiano log drums, afro-swing, afro-dance and afro-fusion highlife. It has syncopated kick and clap, shaker, congas, warm keys, sub bass and marimba or synth leads. You can swap any track for a real recording; see [assets/music/README.md](assets/music/README.md).
 - **Sound:** music for every screen and arena, with a final-round layer and separate volume sliders for music, effects and voice. Voice lines have subtitles.
 - **Online:** rollback netcode at a fixed 60 Hz, with rooms, ready-up, rematch, reconnect and desync checks.
 
@@ -108,6 +108,7 @@ docs/                            controls, design, netcode, culture sources, tes
 
 - **Original work:** design, characters, art, music and code were made for this project. Sprites are pose data plus drawing code, baked into pixels at load; open `tools/sheet.html` to view or export every frame as PNG. Research references for the setting are in [docs/CULTURE_SOURCES.md](docs/CULTURE_SOURCES.md). All characters and places are fictional.
 - **Recorded sound effects and announcer:** [Kenney](https://kenney.nl): Impact Sounds, Interface Sounds and Voiceover Pack: Fighter (CC0 1.0). That's 70 clips in `assets/sfx/`. Sounds without a matching clip (whooshes, "K.O.") are synthesized.
+- **Music:** original and made in the browser. Any real recordings you add with `tools/import-music.mjs` are listed with their credit and licence in `assets/music/manifest.json`.
 - **Fighter voices** are placeholder text-to-speech clips and are due to be replaced with recorded voices.
 
 More detail: [docs/DESIGN.md](docs/DESIGN.md) (combat design and frame data), [docs/NETCODE.md](docs/NETCODE.md) (rollback design), [docs/TEST_RECORD.md](docs/TEST_RECORD.md) (what was tested, and what wasn't).

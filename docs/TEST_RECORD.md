@@ -61,3 +61,14 @@ Controller-only flow: launch → A claims P1 → menu → pad 2 A claims P2 and 
   - The select grid is 4×2 with no overlap.
   - Esi vs Kofi plays with intro voice lines and subtitles.
   - Every sprite frame for both fighters bakes cleanly (`tools/sheet.html?id=esi` / `?id=kofi`).
+
+# v1.4.0: afrobeats soundtrack + real-recording support (tested 2026-11-28)
+- **Music:** all 12 tracks rewritten as afrobeats grooves: afro-pop, amapiano, afro-swing, afro-dance, chill and afro-fusion highlife.
+  - New synth voices: clap, rim, amapiano log drum, sub bass, warm detuned keys, marimba and filtered synth leads.
+  - A track-shape check passed for all 12 (pattern lengths, chords, melody bars).
+  - In the browser all tracks scheduled notes with no console errors. **They haven't been judged by ear.**
+- **Recorded music:** `assets/music/manifest.json` + `tools/import-music.mjs`. Tested with a generated 3-second tone imported as `menu`:
+  - The game faded from the built-in track into the recording.
+  - The loop started (buffer 3.00 s), and the sequencer scheduled 0 notes afterwards.
+  - An arena without a recording (`crane`) kept its built-in track.
+  - The test file was then removed.

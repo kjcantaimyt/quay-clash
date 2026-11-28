@@ -26,7 +26,9 @@ Port Nsuo, Old Quay, Lantern Quay, Seabreak Boxing Club, Nsuo Express, every cha
 
 ## Music styles
 
-The soundtrack is original and synthesized. It borrows *styles*, not recordings or melodies:
+The soundtrack is original and synthesized, and built around **afrobeats** (the modern Nigerian/Ghanaian pop sound) and its relatives. It borrows *styles*, not recordings or melodies:
+- **Afrobeats / afro-pop / afro-swing**: syncopated kick and clap, shekere-style shaker, congas, off-beat keys, warm sub bass.
+- **Amapiano** (South Africa): pitched log-drum bass and piano-style chords.
 - **Highlife and palm-wine guitar** (Ghana): two-finger picking, interlocking guitar lines, melody doubled in thirds.
 - **Afrobeat / afrobeats**: horn stabs, busy shekere and drum patterns.
 - **Kpanlogo** (Ga, Accra): fast street drumming with bell and conga.

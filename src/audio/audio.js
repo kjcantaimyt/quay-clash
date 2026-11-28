@@ -44,17 +44,19 @@ function pulseWave(duty) {
 }
 export const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-function tone({ type = 'square', wave = null, f0, f1 = f0, t = 0, dur = 0.1, vol = 0.3, bus = sfxBus, attack = 0.002, at = null }) {
+function tone({ type = 'square', wave = null, f0, f1 = f0, t = 0, dur = 0.1, vol = 0.3, bus = sfxBus, attack = 0.002, at = null, lp = 0, detune = 0 }) {
   if (!ctx) return;
   const now = at !== null ? at : ctx.currentTime + t;
   const o = ctx.createOscillator(), g = ctx.createGain();
   if (wave) o.setPeriodicWave(wave); else o.type = type;
+  if (detune) o.detune.value = detune;
   o.frequency.setValueAtTime(f0, now);
   if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
   g.gain.setValueAtTime(0.0001, now);
   g.gain.linearRampToValueAtTime(vol, now + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  o.connect(g); g.connect(bus); o.start(now); o.stop(now + dur + 0.02);
+  if (lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; fl.Q.value = 0.7; o.connect(fl); fl.connect(g); } else o.connect(g);
+  g.connect(bus); o.start(now); o.stop(now + dur + 0.02);
 }
 function noise({ t = 0, dur = 0.1, vol = 0.3, hp = 0, lp = 20000, bus = sfxBus, sweep = 0, at = null, bp = 0, q = 1 }) {
   if (!ctx) return;
@@ -174,7 +176,8 @@ function compile(tr) {
   const pat = (s) => (s || blank).split('').map((c) => (c === 'x' ? 2 : c === 'o' ? 1 : 0));
   const raw = (s) => (s || blank).split('');
   return { ...tr, steps, mel, kick: pat(tr.kick), snare: pat(tr.snare), hat: pat(tr.hat), bell: pat(tr.bell), conga: pat(tr.conga), arpP: pat(tr.arp), stab: pat(tr.stab),
-    gong: raw(tr.gong), shaker: pat(tr.shaker), drum: raw(tr.drum), talk: raw(tr.talk), guitar: raw(tr.guitar), horn: pat(tr.horn) };
+    gong: raw(tr.gong), shaker: pat(tr.shaker), drum: raw(tr.drum), talk: raw(tr.talk), guitar: raw(tr.guitar), horn: pat(tr.horn),
+    clap: pat(tr.clap), rim: pat(tr.rim), keys: pat(tr.keys), log: tr.log || null };
 }
 const COMPILED = Object.fromEntries(Object.entries(TRACKS).map(([k, v]) => [k, compile(v)]));
 let seq = null; // { id, tr, gain, step, next }
@@ -184,6 +187,27 @@ const pending = { track: null, amb: null };
 export function currentTrack() { return seq ? seq.id : null; }
 export function trackInfo(id) { const t = TRACKS[id || (seq && seq.id)]; return t ? { title: t.title, style: t.style || '' } : null; }
 export function setLayer(name, on) { layers[name] = on; }
+// ── recorded music (optional): real tracks listed in assets/music/manifest.json ──
+// { "tracks": { "quay": { "file": "lantern.mp3", "vol": 0.8, "title": "...", "credit": "...", "license": "..." } } }
+// A recorded track replaces the synthesised one for that screen/arena; anything
+// not listed keeps the built-in afrobeats sequencer.
+let musicManifest = null;
+const recorded = {}; // id → Promise<AudioBuffer|null>
+async function loadMusicManifest() {
+  if (musicManifest) return musicManifest;
+  try { const r = await fetch('assets/music/manifest.json'); musicManifest = r.ok ? await r.json() : { tracks: {} }; } catch { musicManifest = { tracks: {} }; }
+  return musicManifest;
+}
+function recordedBuffer(id) {
+  if (!recorded[id]) recorded[id] = loadMusicManifest().then((m) => {
+    const e = m.tracks && m.tracks[id];
+    if (!e || !e.file) return null;
+    return fetch('assets/music/' + e.file).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => (ab ? ctx.decodeAudioData(ab) : null)).catch(() => null);
+  });
+  return recorded[id];
+}
+export function recordedInfo(id) { const e = musicManifest && musicManifest.tracks && musicManifest.tracks[id]; return e || null; }
+function fadeOut(g, now) { g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0.0001, now + 0.6); setTimeout(() => g.disconnect(), 900); }
 export function playTrack(id) {
   pending.track = id;
   if (!ctx) return;
@@ -191,12 +215,23 @@ export function playTrack(id) {
   const tr = COMPILED[id];
   if (!tr) return;
   const now = ctx.currentTime;
-  if (seq) { const old = seq.gain; old.gain.setValueAtTime(old.gain.value, now); old.gain.linearRampToValueAtTime(0.0001, now + 0.4); setTimeout(() => old.disconnect(), 800); }
+  if (seq) { fadeOut(seq.gain, now); if (seq.src) try { seq.src.stop(now + 0.7); } catch {} }
   const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.25); g.connect(musicBus);
-  seq = { id, tr, gain: g, step: 0, next: now + 0.08 };
+  const mine = seq = { id, tr, gain: g, step: 0, next: now + 0.08, src: null };
   if (!schedTimer) schedTimer = setInterval(schedule, 30);
+  // swap to the real recording once it has loaded, if this track is still playing
+  recordedBuffer(id).then((buf) => {
+    if (!buf || seq !== mine) return;
+    const t = ctx.currentTime, e = recordedInfo(id) || {};
+    fadeOut(mine.gain, t);
+    const rg = ctx.createGain(); rg.gain.setValueAtTime(0.0001, t); rg.gain.linearRampToValueAtTime(e.vol ?? 0.8, t + 0.8); rg.connect(musicBus);
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    if (e.loopStart) src.loopStart = e.loopStart; if (e.loopEnd) src.loopEnd = e.loopEnd;
+    src.connect(rg); src.start(t);
+    mine.gain = rg; mine.src = src; mine.tr = null; // the sequencer stops for this track
+  });
 }
-export function stopMusic() { if (seq && ctx) { const g = seq.gain; g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3); setTimeout(() => g.disconnect(), 500); } seq = null; pending.track = null; }
+export function stopMusic() { if (seq && ctx) { const g = seq.gain; g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3); setTimeout(() => g.disconnect(), 500); if (seq.src) try { seq.src.stop(ctx.currentTime + 0.4); } catch {} } seq = null; pending.track = null; }
 
 // ── West African percussion & guitar voices (all synthesised) ──────────────
 // gankogui-style double bell: 'x' high bell, 'o' low bell (metallic: square + inharmonic partial)
@@ -232,6 +267,29 @@ function gyil(at, midi, bus) {
   tone({ type: 'sine', f0: mtof(midi + 12), at, dur: 0.08, vol: 0.03, bus });
   noise({ at, dur: 0.03, vol: 0.015, bp: mtof(midi) * 3, q: 4, bus });
 }
+// ── afrobeats voices ──
+// clap: layered noise bursts; rim: woody click; log drum: pitched, punchy, decaying (amapiano style)
+function clapHit(at, acc, bus) { for (let i = 0; i < 3; i++) noise({ at: at + i * 0.011, dur: i === 2 ? 0.12 : 0.02, vol: (acc ? 0.13 : 0.07) * (i === 2 ? 1 : 0.7), bp: 1500, q: 0.9, bus }); }
+function rimHit(at, acc, bus) { tone({ type: 'triangle', f0: 1650, f1: 1200, at, dur: 0.035, vol: acc ? 0.07 : 0.04, bus }); noise({ at, dur: 0.015, vol: 0.03, bp: 3200, q: 3, bus }); }
+function logDrum(at, midi, bus) {
+  const f = mtof(midi);
+  tone({ type: 'sine', f0: f * 1.9, f1: f, at, dur: 0.45, vol: 0.34, bus, attack: 0.003 });
+  tone({ type: 'triangle', f0: f * 2, f1: f * 1.02, at, dur: 0.12, vol: 0.06, bus });
+}
+// warm keys: soft detuned chord, low-passed (the "pads/keys" of afrobeats)
+function keysChord(at, ch, oct, dur, acc, bus) {
+  ch.forEach((n, i) => {
+    const m = n + 12 + oct;
+    tone({ type: 'sawtooth', f0: mtof(m), at, dur, vol: (acc ? 0.02 : 0.013) - i * 0.002, bus, attack: 0.01, lp: 1600, detune: -6 });
+    tone({ type: 'triangle', f0: mtof(m), at, dur, vol: (acc ? 0.03 : 0.02), bus, attack: 0.01, detune: 6 });
+  });
+}
+// marimba / kalimba lead
+function marimba(at, midi, dur, vol, bus) {
+  tone({ type: 'sine', f0: mtof(midi), at, dur: Math.min(dur, 0.5), vol, bus, attack: 0.002 });
+  tone({ type: 'sine', f0: mtof(midi) * 4, at, dur: 0.05, vol: vol * 0.35, bus, attack: 0.001 });
+  tone({ type: 'triangle', f0: mtof(midi), at, dur: Math.min(dur, 0.25), vol: vol * 0.4, bus, attack: 0.002 });
+}
 // highlife harmony: the closest chord tone at least a minor third below the melody note
 function harmonyBelow(n, ch) {
   let best = null;
@@ -243,6 +301,7 @@ const GUITAR_DEG = { 1: 0, 3: 1, 5: 2 };
 function schedule() {
   if (!ctx || !seq) return;
   const { tr, gain: bus } = seq;
+  if (!tr) return; // a real recording is playing
   const N = tr.steps;
   const spb = 60 / tr.bpm / (N / 4); // 16 steps = 16th notes; 12 steps = 12/8 eighths (bpm counts dotted quarters)
   while (seq.next < ctx.currentTime + 0.2) {
@@ -254,7 +313,15 @@ function schedule() {
     const root = ch[0] + (tr.oct || 0);
     // bass
     const bn = tr.bass[st];
-    if (bn !== null && bn !== undefined) tone({ type: 'triangle', f0: mtof(root - 12 + bn), at, dur: spb * (tr.bassLen || 1.8), vol: 0.32, bus });
+    if (bn !== null && bn !== undefined) {
+      if (tr.bassWave === 'log') logDrum(at, root - 12 + bn, bus);
+      else if (tr.bassWave === 'sub') { tone({ type: 'sine', f0: mtof(root - 12 + bn), at, dur: spb * (tr.bassLen || 2.2), vol: 0.42, bus, attack: 0.006 }); tone({ type: 'triangle', f0: mtof(root + bn), at, dur: 0.05, vol: 0.05, bus }); }
+      else tone({ type: 'triangle', f0: mtof(root - 12 + bn), at, dur: spb * (tr.bassLen || 1.8), vol: 0.32, bus });
+    }
+    if (tr.log) { const ln = tr.log[st]; if (ln !== null && ln !== undefined) logDrum(at, root - 12 + ln, bus); }
+    if (tr.keys[st]) keysChord(at, ch, tr.oct || 0, spb * (tr.keysLen || 1.6), tr.keys[st] === 2, bus);
+    if (tr.clap[st]) clapHit(at, tr.clap[st] === 2, bus);
+    if (tr.rim[st]) rimHit(at, tr.rim[st] === 2, bus);
     // arpeggio voice: pulse, or a balafon/gyil when arpWave is 'gyil'
     if (tr.arpP[st]) {
       const n = ch[(st + barN) % 3] + 12 + (tr.oct || 0);
@@ -289,6 +356,8 @@ function schedule() {
       const mb = barN % mbars;
       for (const [s, n, len] of tr.mel[mb]) if (s === st) {
         if (tr.leadWave === 'pluck') pluck(at, n, spb * len * 0.95, 0.085, bus);
+        else if (tr.leadWave === 'marimba') marimba(at, n, spb * len, 0.11, bus);
+        else if (tr.leadWave === 'synth') { tone({ type: 'sawtooth', f0: mtof(n), at, dur: spb * len * 0.92, vol: 0.035, bus, attack: 0.01, lp: 2400 }); tone({ type: 'square', f0: mtof(n), at, dur: spb * len * 0.92, vol: 0.02, bus, attack: 0.01, lp: 1800, detune: 8 }); }
         else tone({ wave: tr.leadWave === 'p12' ? pulse12 : pulse25, f0: mtof(n), at, dur: spb * len * 0.92, vol: 0.075, bus, attack: 0.008 });
         if (tr.harm) { const h = harmonyBelow(n, ch); if (h !== null) pluck(at, h, spb * len * 0.9, 0.045, bus); }
       }

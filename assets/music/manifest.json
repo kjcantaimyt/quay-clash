@@ -1,0 +1,4 @@
+{
+ "note": "Real recordings that replace the built-in afrobeats tracks. Add entries with: node tools/import-music.mjs <track>=<file> ... Track ids: menu, select, quay, market, roof, radio, boat, crane, station, lagoon, pitch, grill.",
+ "tracks": {}
+}
