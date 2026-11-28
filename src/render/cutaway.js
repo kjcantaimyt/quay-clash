@@ -74,6 +74,13 @@ function prop(id) {
   } else if (id === 'kwame') {
     // end grain of a hardwood plank
     R(1, 4, 14, 8, PAL.ink); R(2, 5, 12, 6, '#a0602c'); R(3, 6, 10, 4, '#c88444'); R(5, 7, 6, 2, '#a0602c'); R(7, 7, 2, 2, '#e0a860'); R(2, 5, 12, 1, '#e0a860');
+  } else if (id === 'naa') {
+    // iron anchor
+    R(7, 1, 2, 11, PAL.ink); R(7, 1, 2, 10, '#8a8090'); R(5, 0, 6, 3, PAL.ink); R(6, 1, 4, 1, '#c8bfc4'); R(4, 4, 8, 2, '#8a8090');
+    R(2, 10, 3, 3, '#8a8090'); R(11, 10, 3, 3, '#8a8090'); R(4, 12, 8, 2, '#8a8090'); R(1, 9, 2, 2, PAL.white); R(13, 9, 2, 2, PAL.white);
+  } else if (id === 'kwesi') {
+    // orange-and-white life ring
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const r = Math.hypot(x - 7.5, y - 7.5); if (r < 7.5 && r > 3.5) R(x, y, 1, 1, ((Math.atan2(y - 7.5, x - 7.5) + 3.2) * 2 | 0) % 2 ? '#ff7a1a' : PAL.white); }
   } else if (id === 'esi') {
     // a fistful of coins and the leather purse
     R(3, 4, 10, 9, PAL.ink); R(4, 5, 8, 7, '#6e4426'); R(4, 5, 8, 2, '#9c6a3a'); R(7, 8, 2, 2, PAL.gold2);

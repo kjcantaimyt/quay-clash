@@ -1,0 +1,7 @@
+{
+  "note": "Throwaway test accounts for the local browser end-to-end check (local dev server only, .test domain, never real).",
+  "accounts": [
+    { "name": "Ama", "email": "ama.e2e@example.test", "password": "quay-test-7731" },
+    { "name": "Kojo", "email": "kojo.e2e@example.test", "password": "quay-test-4419" }
+  ]
+}

@@ -53,6 +53,14 @@ export const TRIALS = {
     { lvl: 'ADVANCED', name: 'Bread and butter', tip: 'Crouch light, light, heavy, Special.', seq: ['2L', '5L', '5H', 'sp'], gap: 24, solution: ['2L', '5L', '5H', 'sp'] },
     { lvl: 'ADVANCED', name: 'Lighthouse', tip: 'Full meter: 2L, 5H, then Super as the swing hits.', seq: ['2L', '5H', 'su'], gap: 24, setup: { meter: 1 }, solution: ['2L', '5H', 'su'] },
   ],
+  naa: [
+    { lvl: 'BEGINNER', name: 'Drop anchor', tip: 'From mid range, Special lashes the chain and reels them in.', seq: ['sp'], gap: 70, solution: ['sp', 'wait40'] },
+    { lvl: 'ADVANCED', name: 'All hands', tip: 'Jab, chain swing, then Special.', seq: ['5L', '5H', 'sp'], gap: 26, solution: ['5L', '5H', 'sp'] },
+  ],
+  kwesi: [
+    { lvl: 'BEGINNER', name: 'Full steam', tip: 'Special charges in and knocks them down.', seq: ['sp'], gap: 50, solution: ['sp', 'wait40'] },
+    { lvl: 'ADVANCED', name: 'Hook and ram', tip: 'Rope jab, hook swing, then Special.', seq: ['5L', '5H', 'sp'], gap: 26, solution: ['5L', '5H', 'sp'] },
+  ],
 };
 
 // Checks hit events against a trial. Feed every frame's events (player 0 = you).

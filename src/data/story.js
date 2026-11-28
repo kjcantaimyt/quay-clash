@@ -37,6 +37,14 @@ export const BIOS = [
     lines: ['Keeps the red-and-white light on', 'Old Quay burning. Has logged every', 'storm and every ship for 30 years.'],
     style: 'ZONING + OVERHEADS', plan: 'Lamp Sweep at head height; flare the jumpers, lantern the crouchers.',
     weak: 'Slow walk; the beam is ducked under.', combo: '5L > 5H > S' },
+  { id: 'naa', name: 'NAA ADJELEY', nick: 'CAPTAIN', age: 41, job: 'SALT WIND CAPTAIN',
+    lines: ['Commands the Salt Wind fishing', 'fleet. Has outrun three storms and', 'never lost a crew member.'],
+    style: 'LONG REACH + PULL', plan: 'Anchor Chain reels them in from half a screen; follow with Haul Aboard.',
+    weak: 'A whiffed chain is slow to pull back.', combo: '5L > 5H > S > S' },
+  { id: 'kwesi', name: 'KWESI ASANTE', nick: 'TUGBOAT', age: 49, job: 'IRON TUG SKIPPER',
+    lines: ['Runs the Iron Tug company. Pulls', 'tankers into berth for a living', 'and never lets go of a rope.'],
+    style: 'ARMOURED GRAPPLER', plan: 'Full Steam through their pokes, then Tow Line them from range.',
+    weak: 'Huge and slow in the air.', combo: '5L > 5H > S' },
 ];
 
 // Rivalry exchanges (first line: left fighter, second: right fighter)
@@ -69,6 +77,13 @@ const R = {
   'kwame-kofi': ['Your light shows the boats where my beach is.', 'It shows them where your rocks are, old friend.'],
   'akua-kofi': ['Your gulls are eating my garden eggs.', 'They are not my gulls, Akua. They visit.'],
   'esi-kofi': ['Lighthouse man! Fare is double past the fort.', 'I walk, young lady. I have always walked.'],
+  'ato-naa': ['Captain, this is a boxing town, not a fish market.', 'Every town is a fish market, Coach. Some just smell better.'],
+  'kwame-naa': ['Salt Wind wanted my canoes. They are not for sale.', 'Everything floats, old man. Everything has a price.'],
+  'kofi-naa': ['You sailed past my light without signalling.', 'Salt Wind signals when it arrives, keeper. Not before.'],
+  'ato-kwesi': ['Your tugs keep waking my boxers at four in the morning.', 'Then they will be up in time for training.'],
+  'kwame-kwesi': ['You towed my best log out to sea!', 'It was blocking my berth, Kwame. It still is, out there.'],
+  'efua-kwesi': ['Your tug rammed my crane fender again.', 'Your crane swung into my wheelhouse first.'],
+  'naa-kwesi': ['Iron Tug hauls for anyone who pays. Even Salt Wind.', 'And Salt Wind still owes me for the last haul, Captain.'],
 };
 const MIRROR = {
   ato: ['Another old man in a red jacket?', 'Show me your guard.'],
@@ -79,13 +94,21 @@ const MIRROR = {
   akua: ['Two gardeners on one roof?', 'Only one of us is pruning today.'],
   esi: ['Two mates, one door.', 'Only one of us is calling the stops.'],
   kofi: ['Two keepers, one light.', 'Then one of us goes home.'],
+  naa: ['Two captains on one deck?', 'Mutiny, then.'],
+  kwesi: ['Two tugs, one rope.', 'Pull.'],
+};
+// fallback lines for pairs without a written exchange
+const OPENERS = {
+  ato: 'Hands up, chin down.', adjoa: 'Keep up if you can.', efua: 'Mind the cables.', yaw: 'We are live. Say something.', kwame: 'Slow and steady.',
+  akua: 'Mind where you step, my dear.', esi: 'Next stop: you.', kofi: 'Storms pass. So will you.', naa: 'Salt Wind takes what it wants.', kwesi: 'I never let go of a rope.',
 };
 export function quotesFor(a, b) {
   const ia = BIOS[a].id, ib = BIOS[b].id;
   if (a === b) return MIRROR[ia];
   if (R[`${ia}-${ib}`]) return R[`${ia}-${ib}`];
   const q = R[`${ib}-${ia}`];
-  return [q[1], q[0]];
+  if (q) return [q[1], q[0]];
+  return [OPENERS[ia] || '...', OPENERS[ib] || '...'];
 }
 
 // Arcade endings
@@ -98,6 +121,8 @@ export const ENDINGS = {
   akua: ['She spent the prize on water tanks for three rooftops on her street.', 'Every chop bar in Old Quay now buys her peppers first.', 'Ato pays in skipping lessons for her grandchildren.'],
   esi: ['She bought her own trotro, painted "NEXT STOP: CHAMPION" across the back.', 'Ato rides it to the gym every morning and still argues the fare.', 'It always leaves at seven. Exactly.'],
   kofi: ['The prize paid for a new lens, the first since the old one cracked in a storm.', 'The light now reaches the lagoon stilts, where it never did before.', 'He logged the fight in the keeper\'s book, between two weather reports.'],
+  naa: ['Salt Wind took the berth leases and the best fishing season in years.', "She hired Old Quay crews and paid them fairly, to everyone's surprise.", "Her ships now flash a signal to Kofi's lighthouse every night."],
+  kwesi: ['Iron Tug won the harbour and repainted every bollard orange.', "He towed Kwame's lost log back to the beach, a year late.", 'The rope from the final hangs in his wheelhouse.'],
 };
 
 // Signature power / special descriptions shown in move lists (inputs added at runtime)
@@ -110,4 +135,6 @@ export const SPECIAL_NOTES = {
   akua: { sp: 'Signature: seed a vine trap; arms after a visible sprout.', spF: 'Arcing pepper pod.', spD: 'Thorn hedge anti-air.', su: 'A wave of vines along the floor. Jumpable.' },
   esi: { sp: 'Signature: sprint through them, back elbow from behind. Special again: Door Slam.', spF: 'Lobbed coin purse; an overhead, block it standing.', spD: 'Rising knee anti-air.', su: 'Packed-trotro rush.' },
   kofi: { sp: 'Signature: head-height lamp beam. Crouch under it.', spF: 'Flare up at jumpers.', spD: 'Slow overhead lantern. Special again: Wick Burst.', su: 'The lighthouse beam crosses the screen.' },
+  naa: { sp: 'Signature: long anchor chain that reels them in. Special again: Haul Aboard.', spF: 'Boarding rush; slips through projectiles.', spD: 'Rising anti-air kick.', su: 'Full-sail rush.' },
+  kwesi: { sp: 'Signature: armoured charge, shrugs off strikes early.', spF: 'Long-range command grab.', spD: 'Overhead bollard drop.', su: 'Bow-wave charge.' },
 };

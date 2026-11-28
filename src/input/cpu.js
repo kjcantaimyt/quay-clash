@@ -13,6 +13,8 @@ const PLANS = {
   kwame: { range: 40, far: () => null, close: ['5L', '5H', 'spD'], power: (f, d, s, me) => d > 80 && !s.obj.some((q) => q.owner === me && q.k === 'barrier') ? 'sp' : null, grab: 'spF', anti: '2H' },
   esi: { range: 44, far: (d) => d > 40 && d < 70 ? 'sp' : d > 110 && d < 190 ? 'spF' : null, close: ['2L', '5L', '5H', 'sp'], poke: '5H', anti: 'spD' },
   kofi: { range: 52, far: (d) => d > 80 ? 'sp' : null, close: ['5L', '5H', 'sp'], poke: '5L', power: (f, d) => d > 30 && d < 60 ? 'spD' : null, anti: 'spF' },
+  naa: { range: 46, far: (d) => d > 50 && d < 95 ? 'sp' : d > 100 && d < 140 ? 'spF' : null, close: ['5L', '5H', 'sp'], poke: '5H', anti: 'spD' },
+  kwesi: { range: 42, far: (d) => d > 50 && d < 90 ? 'sp' : null, close: ['5L', '5H', 'sp'], grab: 'spF', anti: '2H' },
   akua: { range: 52, far: (d) => d > 70 && d < 110 ? 'spF' : null, close: ['2L', '5L', '5H', 'spD'], poke: '5H', power: (f, d, s, me) => d > 70 && !s.obj.some((q) => q.owner === me && q.k === 'trap') ? 'sp' : null, anti: 'spD' },
 };
 

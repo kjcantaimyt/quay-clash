@@ -15,7 +15,7 @@ import { VoiceDirector } from '../audio/voicecue.js';
 import { Cutaway, cutawayState } from './cutaway.js';
 
 const px = (v) => v / SUB;
-const SUPER_COL = ['#ff6a52', '#7aeed0', '#7ae8ff', '#e090ff', '#e8b060', '#8af060', '#7ac8ff', '#ffd27a'];
+const SUPER_COL = ['#ff6a52', '#7aeed0', '#7ae8ff', '#e090ff', '#e8b060', '#8af060', '#7ac8ff', '#ffd27a', '#7af0f0', '#ffb060'];
 
 export class FX {
   constructor(settings) {

@@ -122,7 +122,7 @@ function run(s, n, fn) { const evs = []; for (let t = 0; t < n; t++) { const ev 
 }
 // ── Supers & meter ──
 {
-  const ranges = { ato: 40, adjoa: 50, efua: 120, yaw: 120, kwame: 40, akua: 120, esi: 50, kofi: 120 };
+  const ranges = { ato: 40, adjoa: 50, efua: 120, yaw: 120, kwame: 40, akua: 120, esi: 50, kofi: 120, naa: 50, kwesi: 50 };
   for (const id of Object.keys(ID)) {
     const s = mk(id, 'kwame', ranges[id]);
     let ev = run(s, 10, (t) => [t === 0 ? BTN.SU : 0, 0]);
@@ -139,7 +139,7 @@ function run(s, n, fn) { const evs = []; for (let t = 0; t < n; t++) { const ev 
 }
 // ── follow-up specials: press Special again mid-move ──
 {
-  const F2 = { ato: ['spF', 'spF2', 40], adjoa: ['spD', 'spD2', 30], efua: ['spF', 'spF2', 70], yaw: ['spF', 'spF2', 30], kwame: ['spD', 'spD2', 46], akua: ['spD', 'spD2', 40], esi: ['sp', 'sp2', 30], kofi: ['spD', 'spD2', 30] };
+  const F2 = { ato: ['spF', 'spF2', 40], adjoa: ['spD', 'spD2', 30], efua: ['spF', 'spF2', 70], yaw: ['spF', 'spF2', 30], kwame: ['spD', 'spD2', 46], akua: ['spD', 'spD2', 40], esi: ['sp', 'sp2', 30], kofi: ['spD', 'spD2', 30], naa: ['sp', 'sp2', 60] };
   for (const [id, [base, fol, gap]] of Object.entries(F2)) {
     const dirBit = base === 'spF' ? F : base === 'spD' ? BTN.D : 0;
     let ok = null;

@@ -563,6 +563,146 @@
     "dur": 0.96
    }
   ],
+  "naa.intro": [
+   {
+    "file": "naa.intro.0.wav",
+    "text": "All hands. This harbour is ours.",
+    "speaker": "CAPTAIN NAA",
+    "dur": 3.25
+   },
+   {
+    "file": "naa.intro.1.wav",
+    "text": "Salt Wind does not wait for the tide.",
+    "speaker": "CAPTAIN NAA",
+    "dur": 2.41
+   }
+  ],
+  "naa.exert": [
+   {
+    "file": "naa.exert.0.wav",
+    "text": "Hah!",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.36
+   },
+   {
+    "file": "naa.exert.1.wav",
+    "text": "Heave!",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.53
+   },
+   {
+    "file": "naa.exert.2.wav",
+    "text": "Yah!",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.33
+   }
+  ],
+  "naa.hurt": [
+   {
+    "file": "naa.hurt.0.wav",
+    "text": "Argh!",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.4
+   },
+   {
+    "file": "naa.hurt.1.wav",
+    "text": "Ah!",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.26
+   }
+  ],
+  "naa.super": [
+   {
+    "file": "naa.super.0.wav",
+    "text": "Full sail!",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.85
+   }
+  ],
+  "naa.win": [
+   {
+    "file": "naa.win.0.wav",
+    "text": "Log it, Kofi. Salt Wind wins.",
+    "speaker": "CAPTAIN NAA",
+    "dur": 3.53
+   },
+   {
+    "file": "naa.win.1.wav",
+    "text": "Back to the ship.",
+    "speaker": "CAPTAIN NAA",
+    "dur": 0.99
+   }
+  ],
+  "kwesi.intro": [
+   {
+    "file": "kwesi.intro.0.wav",
+    "text": "I have towed bigger than you.",
+    "speaker": "KWESI",
+    "dur": 1.38
+   },
+   {
+    "file": "kwesi.intro.1.wav",
+    "text": "Rope's tight. Let's go.",
+    "speaker": "KWESI",
+    "dur": 2.37
+   }
+  ],
+  "kwesi.exert": [
+   {
+    "file": "kwesi.exert.0.wav",
+    "text": "Hup!",
+    "speaker": "KWESI",
+    "dur": 0.4
+   },
+   {
+    "file": "kwesi.exert.1.wav",
+    "text": "Huh!",
+    "speaker": "KWESI",
+    "dur": 0.28
+   },
+   {
+    "file": "kwesi.exert.2.wav",
+    "text": "Heave!",
+    "speaker": "KWESI",
+    "dur": 0.39
+   }
+  ],
+  "kwesi.hurt": [
+   {
+    "file": "kwesi.hurt.0.wav",
+    "text": "Oof!",
+    "speaker": "KWESI",
+    "dur": 0.61
+   },
+   {
+    "file": "kwesi.hurt.1.wav",
+    "text": "Ugh!",
+    "speaker": "KWESI",
+    "dur": 0.22
+   }
+  ],
+  "kwesi.super": [
+   {
+    "file": "kwesi.super.0.wav",
+    "text": "Bow wave!",
+    "speaker": "KWESI",
+    "dur": 0.58
+   }
+  ],
+  "kwesi.win": [
+   {
+    "file": "kwesi.win.0.wav",
+    "text": "Towed in. Next job.",
+    "speaker": "KWESI",
+    "dur": 2.24
+   },
+   {
+    "file": "kwesi.win.1.wav",
+    "text": "Iron Tug never lets go.",
+    "speaker": "KWESI",
+    "dur": 1.48
+   }
+  ],
   "ann.round1": [
    {
     "file": "ann.round1.0.wav",
@@ -713,6 +853,22 @@
     "text": "Beacon wins!",
     "speaker": "ANNOUNCER",
     "dur": 0.99
+   }
+  ],
+  "ann.win.naa": [
+   {
+    "file": "ann.win.naa.0.wav",
+    "text": "Captain wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.14
+   }
+  ],
+  "ann.win.kwesi": [
+   {
+    "file": "ann.win.kwesi.0.wav",
+    "text": "Tugboat wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 1.2
    }
   ]
  }

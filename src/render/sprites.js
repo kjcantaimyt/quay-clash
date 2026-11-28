@@ -7,9 +7,10 @@ import { S, FD } from '../sim/sim.js';
 import { ATO, ADJOA } from './cast/ato_adjoa.js';
 import { EFUA, YAW, KWAME, AKUA } from './cast/newcast.js';
 import { ESI, KOFI } from './cast/harbour.js';
+import { NAA, KWESI } from './cast/exclusive.js';
 
 const SZ = 128, OX = 64, OY = 110;
-const CAST = Object.fromEntries([ATO, ADJOA, EFUA, YAW, KWAME, AKUA, ESI, KOFI].map((c) => [c.id, c]));
+const CAST = Object.fromEntries([ATO, ADJOA, EFUA, YAW, KWAME, AKUA, ESI, KOFI, NAA, KWESI].map((c) => [c.id, c]));
 
 const LIGHT = {
   [PAL.red2]: PAL.red3, [PAL.red1]: PAL.red2, [PAL.char1]: PAL.char2, [PAL.char2]: PAL.grey, [PAL.skA2]: PAL.skA3, [PAL.skA1]: PAL.skA2,
@@ -83,8 +84,9 @@ function bake(id, key, pose, variant) {
   b.outline(PAL.ink);
   b.rim(LIGHT, PAL.ink);
   if (variant === 'w') c = b.toCanvas(PAL.white);
-  else if (variant === 'alt') c = b.toCanvas(null, ALT[id]);
-  else c = b.toCanvas();
+  // fighters built on another's rig carry a colour remap (CAST[id].remap)
+  else if (variant === 'alt') c = b.toCanvas(null, { ...(CAST[id].remap || {}), ...(ALT[id] || {}) });
+  else c = b.toCanvas(null, CAST[id].remap || null);
   cache.set(ck, c);
   return c;
 }

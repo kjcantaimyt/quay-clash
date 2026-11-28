@@ -64,6 +64,7 @@ export class Input {
     this.prevButtons = new Map();
     this.listeners = { claim: [], disconnect: [], reconnect: [] };
     addEventListener('keydown', (e) => {
+      if (this.suspended) return; // an HTML form (sign-in etc.) has the keyboard
       if (this.capture && (this.capture.kind === 'key' || this.capture.kind === 'any')) { e.preventDefault(); const cb = this.capture.cb; this.capture = null; cb(e.code === 'Escape' ? { type: 'cancel' } : { type: 'key', code: e.code }); return; }
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Backspace', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.pressedQueue.push(e);

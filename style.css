@@ -17,3 +17,20 @@ body { display: flex; align-items: center; justify-content: center; }
 #touch .rotate { display: none; position: absolute; inset: 0; background: #120c1a; color: #fff27a; align-items: center; justify-content: center; text-align: center; font-size: 5vmin; pointer-events: auto; }
 #touch .rotate small { color: #c8bfc4; font-size: 3vmin; }
 @media (orientation: portrait) and (pointer: coarse) { #touch .rotate { display: flex; } }
+
+/* ── account forms (HTML overlay above the canvas) ── */
+#qc-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(14, 10, 20, .72); padding: 16px; box-sizing: border-box;
+  font: 15px/1.4 ui-monospace, 'Cascadia Mono', Menlo, monospace; color: #f4f0e8; -webkit-user-select: text; user-select: text; touch-action: auto; }
+#qc-modal form { width: min(380px, 100%); background: #2a2034; border: 3px solid #463a54; box-shadow: 0 0 0 3px #120c1a, 6px 6px 0 #120c1a; padding: 18px 20px; box-sizing: border-box; }
+#qc-modal h2 { margin: 0 0 4px; font-size: 18px; color: #fff27a; letter-spacing: 1px; text-transform: uppercase; }
+#qc-modal p { margin: 6px 0 12px; color: #c8bfc4; font-size: 13px; }
+#qc-modal label { display: block; margin: 10px 0 4px; font-size: 12px; color: #c8bfc4; text-transform: uppercase; letter-spacing: 1px; }
+#qc-modal input { width: 100%; box-sizing: border-box; padding: 9px 10px; font: inherit; color: #f4f0e8; background: #120c1a; border: 2px solid #463a54; border-radius: 0; }
+#qc-modal input:focus { outline: none; border-color: #36d6bc; }
+#qc-modal button { font: inherit; cursor: pointer; border: 0; padding: 10px 12px; margin-top: 14px; width: 100%; background: #36d6bc; color: #120c1a; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+#qc-modal button:disabled { opacity: .6; cursor: progress; }
+#qc-modal .links { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+#qc-modal .links a { color: #9ae4ff; font-size: 12px; cursor: pointer; text-decoration: underline; }
+#qc-modal .msg { min-height: 18px; margin-top: 10px; font-size: 13px; }
+#qc-modal .msg.err { color: #ff6a52; } #qc-modal .msg.ok { color: #8af060; }
+#qc-modal .close { position: absolute; top: 12px; right: 16px; width: auto; margin: 0; background: transparent; color: #c8bfc4; font-size: 22px; padding: 4px 8px; }

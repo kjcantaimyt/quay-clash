@@ -17,9 +17,15 @@ import { initAudio, sfx, setVolumes, playTrack, startAmbience, stopAmbience, loa
 import { RelayTransport, PeerTransport, impair, cleanCode } from './net/transport.js';
 import { OnlineRoom } from './net/online.js';
 import { G, Menu, panel, backdrop, title, wrap, menuInput, drawGlyph, drawBinding, richLine, toast, drawText, drawTextC, drawTextCO, textWidth, PAL } from './ui/widgets.js';
+import { Profile } from './game/profile.js';
+import { api } from './net/api.js';
+import { openAccountForm } from './ui/accountForm.js';
+import { LEVELS, CHAPTERS, EPILOGUE, REPLAY_RATE, levelById, levelIndex } from './data/campaign.js';
+import { EXCLUSIVES, COIN_PACKS, formatPrice } from './data/economy.js';
 
 // ── settings ────────────────────────────────────────────────────────────────
 const SETTINGS_KEY = 'qc.settings.v2';
+const profile = new Profile(); // story progress, Quay Coins, owned fighters (account or guest)
 const settings = Object.assign({ difficulty: 'normal', rules: 'classic', camera: 'full', reducedFlash: false, shake: true, music: 0.6, musicMute: false, sfx: 0.8, voice: 0.9, subtitles: true, delay: 2, debug: false,
   transport: 'auto', roundSec: 99, touch: 'auto', simLat: 0, simJit: 0, simLoss: 0, lastRoom: '' },
 (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } })());
@@ -65,6 +71,7 @@ const RULESETS = {
 const rulesCfg = () => (RULESETS[settings.rules] || RULESETS.classic).cfg;
 const N = FD.length;
 const GRID_COLS = Math.ceil(N / 2); // two rows on the select screen
+const BASE_N = FD.filter((f) => !f.exclusive).length; // the free roster (shop exclusives come after)
 
 input.on('claim', ({ p, kind }) => toast(`${kind === 'xbox' ? 'XBOX CONTROLLER' : kind === 'ps' ? 'PLAYSTATION CONTROLLER' : 'CONTROLLER'} ASSIGNED TO P${p + 1}`));
 input.on('disconnect', (p) => { toast(`P${p + 1} CONTROLLER DISCONNECTED`, 240); if (screen && screen.onPadLost) screen.onPadLost(p); });
@@ -84,10 +91,10 @@ const TitleScreen = {
     backdrop(0.25);
     drawTextCO(c, 'QUAY CLASH', VIEW_W / 2, 30, PAL.fxY, PAL.ink, 4);
     drawTextCO(c, 'PORT NSUO · EIGHT FIGHTERS · TEN ARENAS', VIEW_W / 2, 56, PAL.white, PAL.ink, 1);
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < BASE_N; i++) {
       const x = 14 + i * 37;
       panel(x, 74, 34, 34, PAL.ui1);
-      drawPortrait(c, FD[i].id, x + 1, 75, 'normal', i >= N / 2, 32);
+      drawPortrait(c, FD[i].id, x + 1, 75, 'normal', i >= BASE_N / 2, 32);
       drawTextC(c, FD[i].nick, x + 17, 111 + (i % 2) * 7, FD[i].color); // staggered so long names don't collide
     }
     if ((this.t >> 5) & 1) drawTextCO(c, touch ? 'TAP TO START' : 'PRESS ENTER · OR A ON A CONTROLLER', VIEW_W / 2, 134, PAL.white, PAL.ink, 1);
@@ -101,15 +108,15 @@ const MainMenu = {
   enter() {
     music('menu'); stopAmbience(); G.backdropStage = (G.backdropStage + 1) % STAGES.length;
     this.menu = this.menu || new Menu([
+      { label: 'STORY MODE', act: () => go(StoryMenu) },
       { label: 'ARCADE', act: () => go(new SelectScreen('arcade')) },
       { label: 'SURVIVAL', act: () => go(new SelectScreen('survival')) },
       { label: 'VERSUS (LOCAL)', act: () => go(new SelectScreen('local')) },
       { label: 'VERSUS CPU', act: () => go(new SelectScreen('cpu')) },
       { label: 'ONLINE VERSUS', act: () => go(OnlineMenu) },
-      { label: 'TRAINING', act: () => go(new SelectScreen('training')) },
-      { label: 'COMBO TRIALS', act: () => go(new SelectScreen('trials')) },
-      { label: 'TUTORIAL', act: () => go(new SelectScreen('tutorial')) },
-      { label: 'MOVE LIST', act: () => { MoveListScreen.ret = null; go(MoveListScreen); } },
+      { label: 'PRACTICE', act: () => go(PracticeMenu) },
+      { label: 'SHOP', act: () => go(ShopScreen) },
+      { label: 'ACCOUNT', act: () => go(AccountScreen) },
       { label: 'CONTROLS', act: () => go(ControlsScreen) },
       { label: 'SETTINGS', act: () => go(SettingsScreen) },
       { label: 'ABOUT PORT NSUO', act: () => go(AboutScreen) },
@@ -121,6 +128,7 @@ const MainMenu = {
     title('QUAY CLASH', 8);
     panel(92, 24, 136, 124);
     this.menu.draw(100, 28, 120, 10);
+    drawText(c, (profile.signedIn ? profile.name.toUpperCase() : 'GUEST') + ' · ' + profile.coins + ' QC', 4, 4, PAL.meterHi, 1, PAL.ink);
     richLine(c, 0, ['P1: WASD + ', { a: 'light' }, { a: 'heavy' }, { a: 'special' }, { a: 'guard' }, { a: 'throw' }, { a: 'super' }], VIEW_W / 2, VIEW_H - 25, PAL.bone, true);
     richLine(c, 0, ['CONFIRM ', { a: 'light' }, ' / ENTER / A    BACK ', { a: 'guard' }, ' / ESC / B'], VIEW_W / 2, VIEW_H - 13, PAL.grey, true);
   },
@@ -169,7 +177,8 @@ class SelectScreen {
       const sl = this.slot(), m = input.menu(-1);
       if (!this.done[sl]) {
         move(sl, m);
-        if (m.ok || ent) { this.done[sl] = true; sfx.ok(); if (!this.pickBoth) this.done[1] = true; }
+        if ((m.ok || ent) && sl === 0 && !canUse(this.cur[0])) { sfx.back(); toast(FD[this.cur[0]].name + ': UNLOCK IN THE SHOP', 150); }
+        else if (m.ok || ent) { this.done[sl] = true; sfx.ok(); if (!this.pickBoth) this.done[1] = true; }
         else if (m.back || esc) { sfx.back(); if (sl === 1) this.done[0] = false; else go(MainMenu); return; }
       }
     } else {
@@ -177,12 +186,13 @@ class SelectScreen {
         const m = input.menu(p);
         if (this.done[p]) { if (m.back) { this.done[p] = false; sfx.back(); } continue; }
         move(p, m);
-        if (m.ok || (ent && p === 0)) { this.done[p] = true; sfx.ok(); }
+        if ((m.ok || (ent && p === 0)) && !canUse(this.cur[p])) { sfx.back(); toast(FD[this.cur[p]].name + ': UNLOCK IN THE SHOP', 150); }
+        else if (m.ok || (ent && p === 0)) { this.done[p] = true; sfx.ok(); }
         else if (m.back && !this.done[0] && !this.done[1]) { sfx.back(); go(MainMenu); return; }
       }
       // unclaimed pads / touch can drive P1 too
       const m2 = input.menu(-1);
-      if (!this.done[0] && !input.menu(0).ok) { if (m2.ok && !input.menu(1).ok) { this.done[0] = true; sfx.ok(); } }
+      if (!this.done[0] && !input.menu(0).ok) { if (m2.ok && !input.menu(1).ok && canUse(this.cur[0])) { this.done[0] = true; sfx.ok(); } }
       if (esc) { go(MainMenu); return; }
     }
     if (this.done[0] && this.done[1]) {
@@ -213,6 +223,7 @@ function drawFighterGrid(cur, done, tags, active = -1) {
     panel(x, y, cw, ch, PAL.ui1);
     drawPortrait(c, FD[i].id, x + 7, y + 1, 'normal', false, 32);
     c.fillStyle = PAL.ink; c.fillRect(x, y + ch - 8, cw, 8); drawTextC(c, FD[i].nick, x + cw / 2, y + ch - 7, FD[i].color);
+    if (FD[i].exclusive && !canUse(i)) { c.fillStyle = PAL.ink; c.globalAlpha = 0.55; c.fillRect(x + 1, y + 1, cw - 2, ch - 10); c.globalAlpha = 1; drawTextCO(c, 'SHOP', x + cw / 2, y + 8, PAL.fxY, PAL.ink, 1); drawTextC(c, (EXCLUSIVES.find((e) => e.id === FD[i].id) || {}).price + ' QC', x + cw / 2, y + 17, PAL.meterHi); }
     [0, 1].forEach((p) => {
       if (!tags[p] || cur[p] !== i) return;
       if (active >= 0 && p !== active && !done[p]) return;
@@ -308,11 +319,13 @@ class MatchScreen {
     const rc = ['local', 'cpu'].includes(this.mode) ? rulesCfg() : {};
     this.state = createMatch({ chars: this.chars, training, roundSeconds: settings.roundSec, stage: this.stage, ...rc, ...(this.extra.cfg || {}) });
     if (training) resetRound(this.state, { gap: (this.extra.gap || 90) * SUB });
+    if (this.extra.setup) this.extra.setup(this.state);
+    this.superKO = false;
     prebake([FD[this.chars[0]].id, FD[this.chars[1]].id]);
     view.fx.reset(this.chars); view.resetCamera(this.state);
     music(STAGES[this.stage].music); startAmbience(STAGES[this.stage].amb); setLayer('final', false);
     this.paused = false; this.pauseMenu = null; this.post = null; this.padLost = -1;
-    this.cpu = ['cpu', 'arcade', 'survival'].includes(this.mode) ? makeCpu(1, this.extra.level ?? cpuLevel(1)) : null;
+    this.cpu = ['cpu', 'arcade', 'survival', 'story'].includes(this.mode) ? makeCpu(1, this.extra.level ?? cpuLevel(1)) : null;
     this.bot = BOT ? [makeBot(1), makeBot(2)] : null;
     this.tr = { block: 1, stance: 0, act: 0, meter: 0, hitboxes: this.mode === 'training', frames: this.mode === 'training', inputs: this.mode !== 'local', blockTimer: 0, randomOn: false, refill: 0, last: null, measuring: null, hist: [] };
     if (this.mode === 'trial') { this.trial = this.extra.trial; this.chk = new TrialChecker(this.trial); this.applyTrialSetup(); this.tr.block = 0; this.tr.hitboxes = false; this.tr.frames = false; this.doneT = 0; }
@@ -416,6 +429,8 @@ class MatchScreen {
     const ev = [];
     step(s, [i0, i1], ev);
     view.fx.onEvents(ev, s.frame);
+    // story objectives: remember whether the deciding KO came from a Super
+    for (const e of ev) if (e.t === 'hit' && e.p === 0 && e.ko) this.superKO = !!(e.sup || e.mv === 'su');
     if (['training', 'trial', 'tutorial'].includes(this.mode)) this.trainingTick(ev);
     if (this.mode === 'trial') { this.chk.onEvents(ev); if (this.chk.done) { if (!this.doneT) sfx.victorySting(); this.doneT++; if (this.doneT > 120) { this.extra.onDone && this.extra.onDone(); } } }
     if (this.mode === 'tutorial') this.tutorialTick(ev);
@@ -441,11 +456,12 @@ class MatchScreen {
     if (['local', 'cpu', 'training'].includes(this.mode)) items.push({ label: 'CHARACTER SELECT', act: () => go(new SelectScreen(this.mode)) });
     if (this.mode === 'arcade') items.push({ label: 'QUIT ARCADE', act: () => go(MainMenu) });
     if (this.mode === 'survival') items.push({ label: 'END RUN', act: () => go(MainMenu) });
+    if (this.mode === 'story') items.push({ label: 'QUIT TO STORY', act: () => go(StoryMenu) });
     items.push({ label: 'MAIN MENU', act: () => go(MainMenu) });
     this.pauseMenu = new Menu(items, { back: () => { if (this.padLost < 0) this.paused = false; } });
   }
   openPost() {
-    if (this.mode === 'arcade' || this.mode === 'survival') { this.post = { update: () => {}, draw: () => {} }; this.extra.onEnd(this.state.matchWinner, this.state); return; }
+    if (this.mode === 'arcade' || this.mode === 'survival' || this.mode === 'story') { this.post = { update: () => {}, draw: () => {} }; this.extra.onEnd(this.state.matchWinner, this.state, { superKO: this.superKO }); return; }
     this.post = new Menu([
       { label: 'REMATCH', act: () => this.enter() },
       { label: 'CHARACTER SELECT', act: () => go(new SelectScreen(this.mode)) },
@@ -778,7 +794,8 @@ class RoomScreen {
       if (m.left || any.left) { r.setChar((r.me.ch + N - 1) % N); sfx.menu(); }
       if (m.right || any.right) { r.setChar((r.me.ch + 1) % N); sfx.menu(); }
       if (m.up || m.down || any.up || any.down) { r.setChar((r.me.ch + GRID_COLS) % N); sfx.menu(); }
-      if (ok) { this.phase = 'stage'; sfx.ok(); }
+      if (ok && !canUse(r.me.ch)) { sfx.back(); toast(FD[r.me.ch].name + ': UNLOCK IN THE SHOP', 150); }
+      else if (ok) { this.phase = 'stage'; sfx.ok(); }
       else if (back) { r.leave(); activeRoom = null; go(OnlineMenu); return; }
     } else if (this.phase === 'stage') {
       const n = STAGES.length + 1;
@@ -1047,6 +1064,417 @@ const AboutScreen = {
   },
 };
 
+
+// ════════════════════════════════════════════════════════════════════════════
+// ACCOUNTS · STORY MODE · SHOP (see src/game/profile.js, server/api.js)
+// ════════════════════════════════════════════════════════════════════════════
+const fighterIdx = (id) => FD.findIndex((f) => f.id === id);
+const canUse = (ch) => !FD[ch].exclusive || profile.owns(FD[ch].id);
+const resume = (s) => { screen = s; };
+// yellow selection frame that keeps the panel's text readable
+function selFrame(x, y, w, h) { c.fillStyle = PAL.fxY; c.fillRect(x - 2, y - 2, w + 4, 2); c.fillRect(x - 2, y + h, w + 4, 2); c.fillRect(x - 2, y, 2, h); c.fillRect(x + w, y, 2, h); } // return to a screen without re-entering it
+// save status: shown on story, shop and account screens
+function drawSaveStatus(x, y) {
+  const sv = profile.save;
+  const who = profile.signedIn ? profile.name.toUpperCase() : 'GUEST';
+  drawText(c, who + ' · ' + profile.coins + ' QC', x, y, PAL.meterHi, 1, PAL.ink);
+  let t = '', col = PAL.grey;
+  if (sv.state === 'saving') { t = 'SAVING...'; col = PAL.hpY; }
+  else if (sv.state === 'saved') { t = profile.signedIn ? 'SAVED TO ACCOUNT' : 'SAVED ON THIS DEVICE'; col = PAL.hpG; }
+  else if (sv.state === 'failed') { t = 'SAVE FAILED - PICK RETRY SAVE'; col = PAL.hpR; }
+  else if (!profile.signedIn) { t = 'GUEST: SAVES ON THIS DEVICE'; }
+  if (t) drawText(c, t, x, y + 8, col, 1, PAL.ink);
+}
+const retryItem = () => ({ label: 'RETRY SAVE', hidden: () => profile.save.state !== 'failed', act: () => profile.retry().then(() => toast('SAVED'), () => toast('STILL COULD NOT SAVE: ' + profile.save.message.toUpperCase(), 200)) });
+function visible(items) { return items.filter((it) => !it.hidden || !it.hidden()); }
+
+// a yes/no dialog drawn over the screen that opened it
+class Confirm {
+  constructor(prev, lines, onYes, { yes = 'YES', no = 'NO' } = {}) { this.prev = prev; this.lines = lines; this.menu = new Menu([{ label: yes, act: () => { resume(this.prev); onYes(); } }, { label: no, act: () => { sfx.back(); resume(this.prev); } }], { back: () => resume(this.prev) }); }
+  update() { this.menu.update(); }
+  draw() {
+    this.prev.draw();
+    const w = 250, h = this.lines.length * 9 + 40, x = (VIEW_W - w) / 2, y = (VIEW_H - h) / 2;
+    c.fillStyle = PAL.ink; c.globalAlpha = 0.6; c.fillRect(0, 0, VIEW_W, VIEW_H); c.globalAlpha = 1;
+    panel(x, y, w, h); this.lines.forEach((l, k) => drawTextC(c, l, VIEW_W / 2, y + 6 + k * 9, k === 0 ? PAL.fxY : PAL.white));
+    this.menu.draw(x + 70, y + h - 26, 110, 10);
+  }
+}
+// a message box with OK
+class Notice {
+  constructor(prev, lines, after) { this.prev = prev; this.lines = lines; this.after = after; }
+  update() { const m = menuInput(); if (m.ok || m.back) { sfx.ok(); resume(this.prev); if (this.after) this.after(); } }
+  draw() {
+    this.prev.draw();
+    const w = 260, h = this.lines.length * 9 + 24, x = (VIEW_W - w) / 2, y = (VIEW_H - h) / 2;
+    c.fillStyle = PAL.ink; c.globalAlpha = 0.6; c.fillRect(0, 0, VIEW_W, VIEW_H); c.globalAlpha = 1;
+    panel(x, y, w, h); this.lines.forEach((l, k) => drawTextC(c, l, VIEW_W / 2, y + 6 + k * 9, k === 0 ? PAL.fxY : PAL.white));
+    drawTextC(c, 'CONFIRM: OK', VIEW_W / 2, y + h - 10, PAL.grey);
+  }
+}
+
+// ── account ──
+const AccountScreen = {
+  enter() { music('menu'); this.build(); this.unsub = this.unsub || profile.on(() => this.build()); },
+  build() {
+    const form = (mode) => () => openAccountForm(mode, { profile, input, done: (r) => { if (r) toast(r === 'signup' ? 'ACCOUNT CREATED. WELCOME TO OLD QUAY!' : 'SIGNED IN', 180); } });
+    const items = [];
+    if (!profile.server) items.push({ label: 'BACK', act: () => go(MainMenu) });
+    else if (profile.signedIn) items.push({ label: 'SIGN OUT', act: () => profile.logout().then(() => toast('SIGNED OUT')) }, retryItem(), { label: 'BACK', act: () => go(MainMenu) });
+    else items.push({ label: 'SIGN IN', act: form('signin') }, { label: 'CREATE ACCOUNT', act: form('signup') }, { label: 'FORGOT PASSWORD', act: form('forgot') }, { label: 'BACK', act: () => go(MainMenu) });
+    this.menu = new Menu(visible(items), { back: () => go(MainMenu) });
+  },
+  update() { this.menu.update(); },
+  draw() {
+    backdrop(0.65); title('ACCOUNT', 6);
+    panel(20, 26, 180, 120);
+    const L = (t, y, col = PAL.white) => drawText(c, t, 26, y, col);
+    if (!profile.server) {
+      ['NO ACCOUNT SERVER HERE.', 'ACCOUNTS, CLOUD SAVES AND COIN PACKS', 'NEED THE GAME SERVER (node server.js).', '', 'YOU ARE PLAYING AS A GUEST:', 'STORY PROGRESS, COINS AND FIGHTERS', 'SAVE IN THIS BROWSER ONLY.'].forEach((t, k) => L(t, 32 + k * 9, k < 3 ? PAL.fxO : PAL.bone));
+    } else if (profile.signedIn) {
+      L('SIGNED IN AS', 32, PAL.grey); L(profile.name.toUpperCase(), 41, PAL.fxY); L(profile.p.email.toUpperCase().slice(0, 30), 50, PAL.bone);
+      L('QUAY COINS: ' + profile.coins, 64, PAL.meterHi);
+      L('STORY: ' + profile.clearedCount() + ' / ' + LEVELS.length + ' LEVELS CLEARED', 73);
+      L('FIGHTERS OWNED: ' + (profile.p.owned.length ? profile.p.owned.map((id) => FD[fighterIdx(id)].nick).join(', ') : 'NONE YET'), 82);
+      L('PROGRESS FOLLOWS YOU TO ANY DEVICE', 100, PAL.hpG); L('YOU SIGN IN ON.', 109, PAL.hpG);
+    } else {
+      ['SIGN IN TO KEEP YOUR STORY PROGRESS,', 'QUAY COINS AND FIGHTERS ON YOUR', 'ACCOUNT, AND CONTINUE ON ANY DEVICE.', '', 'SIGNED OUT, YOU PLAY AS A GUEST.', 'GUEST PROGRESS STAYS IN THIS', 'BROWSER AND IS NOT MOVED TO', 'AN ACCOUNT.'].forEach((t, k) => L(t, 32 + k * 9, k < 3 ? PAL.white : PAL.bone));
+    }
+    panel(208, 26, 100, this.menu.items.length * 10 + 10);
+    this.menu.draw(214, 31, 88, 10);
+    drawSaveStatus(20, VIEW_H - 22);
+  },
+};
+
+// ── story menu ──
+const StoryMenu = {
+  enter() {
+    music('select'); stopAmbience();
+    const ownedOrBase = () => FD.map((f, i) => i).filter(canUse);
+    if (this.fighter === undefined || !canUse(this.fighter)) { const saved = profile.progress.fighter; const i = saved ? fighterIdx(saved) : -1; this.fighter = i >= 0 && canUse(i) ? i : 0; }
+    this.menu = new Menu(visible([
+      { label: profile.progress.checkpoint ? 'CONTINUE STORY' : 'CAMPAIGN COMPLETE: REPLAY', act: () => this.continue() },
+      { label: 'LEVEL SELECT', act: () => go(LevelSelect) },
+      { label: 'FIGHTER', value: () => FD[this.fighter].nick, act: (d) => { const list = ownedOrBase(); this.fighter = list[(list.indexOf(this.fighter) + (d || 1) + list.length) % list.length]; } },
+      retryItem(),
+      { label: profile.signedIn ? 'ACCOUNT' : 'SIGN IN / ACCOUNT', act: () => go(AccountScreen) },
+      { label: 'BACK', act: () => go(MainMenu) },
+    ]), { back: () => go(MainMenu) });
+  },
+  continue() {
+    const cp = profile.progress.checkpoint;
+    if (!cp) { go(LevelSelect); return; }
+    const ch = cp.fighter && fighterIdx(cp.fighter) >= 0 && canUse(fighterIdx(cp.fighter)) ? fighterIdx(cp.fighter) : this.fighter;
+    go(new StoryRun(cp.level, ch, cp.stage || 0, cp.hp || null));
+  },
+  update() { this.menu.update(); },
+  draw() {
+    backdrop(0.6); title('STORY: TIDES OF OLD QUAY', 6);
+    panel(16, 26, 150, 92); this.menu.draw(22, 31, 138, 10);
+    const cp = profile.progress.checkpoint, lv = cp && levelById(cp.level);
+    panel(172, 26, 132, 92);
+    drawText(c, 'CHECKPOINT', 178, 31, PAL.grey);
+    if (lv) {
+      for (const l of wrap(lv.title.toUpperCase(), 24)) drawText(c, l, 178, 40, PAL.fxY);
+      drawText(c, 'CHAPTER ' + (lv.chapter + 1) + ': ' + CHAPTERS[lv.chapter], 178, 50, PAL.bone);
+      if (lv.fights.length > 1) drawText(c, 'FIGHT ' + ((cp.stage || 0) + 1) + ' OF ' + lv.fights.length, 178, 59, PAL.white);
+      if (cp.hp) drawText(c, 'HEALTH ' + Math.round(cp.hp * 100) + '%', 178, 68, PAL.hpG);
+    } else drawText(c, 'ALL LEVELS CLEARED!', 178, 40, PAL.hpG);
+    drawText(c, 'CLEARED ' + profile.clearedCount() + ' / ' + LEVELS.length, 178, 84, PAL.white);
+    drawPortrait(c, FD[this.fighter].id, 268, 80, 'normal', false, 32);
+    drawSaveStatus(16, VIEW_H - 40);
+    drawTextC(c, 'EVERY LEVEL IS FREE TO PLAY. COINS COME FROM WINNING.', VIEW_W / 2, VIEW_H - 14, PAL.grey);
+  },
+};
+
+// ── level select ──
+const LevelSelect = {
+  enter() { music('select'); this.i = this.i ?? Math.max(0, LEVELS.findIndex((l) => !profile.cleared(l.id))); if (this.i < 0) this.i = 0; },
+  update() {
+    const m = menuInput();
+    if (m.up) { this.i = (this.i + LEVELS.length - 1) % LEVELS.length; sfx.menu(); }
+    if (m.down) { this.i = (this.i + 1) % LEVELS.length; sfx.menu(); }
+    if (m.back) { sfx.back(); go(StoryMenu); return; }
+    if (m.ok) {
+      const lv = LEVELS[this.i];
+      if (!profile.unlocked(lv.id)) { sfx.back(); toast('LOCKED: CLEAR THE LEVEL BEFORE IT FIRST'); return; }
+      sfx.ok(); go(new StoryRun(lv.id, StoryMenu.fighter ?? 0, 0, null));
+    }
+  },
+  draw() {
+    backdrop(0.65); title('LEVEL SELECT', 4);
+    panel(8, 20, 150, LEVELS.length * 11 + 8);
+    LEVELS.forEach((lv, k) => {
+      const y = 25 + k * 11, sel = k === this.i, open = profile.unlocked(lv.id), done = profile.cleared(lv.id);
+      if (sel) { c.fillStyle = PAL.ui2; c.fillRect(10, y - 2, 146, 10); }
+      drawText(c, (k + 1 + '.').padEnd(4) + lv.title.toUpperCase().slice(0, 20), 13, y, !open ? PAL.dgrey : sel ? PAL.fxY : PAL.white);
+      drawText(c, done ? 'OK' : open ? '' : 'LOCK', 154 - textWidth(done ? 'OK' : 'LOCK'), y, done ? PAL.hpG : PAL.dgrey);
+    });
+    const lv = LEVELS[this.i], open = profile.unlocked(lv.id), done = profile.progress.cleared[lv.id];
+    panel(164, 20, 148, 136);
+    drawText(c, 'CHAPTER ' + (lv.chapter + 1) + ': ' + CHAPTERS[lv.chapter], 170, 25, PAL.grey);
+    drawText(c, lv.title.toUpperCase(), 170, 34, PAL.fxY);
+    drawText(c, STAGES[lv.stage].name, 170, 43, PAL.bone);
+    let y = 54; for (const l of wrap('GOAL: ' + lv.objective.toUpperCase(), 33)) { drawText(c, l, 170, y, PAL.white); y += 8; }
+    lv.fights.forEach((f, k) => { const i = fighterIdx(f.op); drawPortrait(c, f.op, 170 + k * 36, y + 2, 'normal', true, 32); drawTextC(c, FD[i].nick, 186 + k * 36, y + 36, FD[i].color); });
+    y += 48;
+    drawText(c, 'DIFFICULTY: ' + ['VERY EASY', 'EASY', 'NORMAL', 'HARD', 'VERY HARD', 'MASTER'][lv.cpu], 170, y, PAL.fxO); y += 9;
+    drawText(c, done ? `REPLAY REWARD: ${Math.round(lv.reward * REPLAY_RATE)} QC` : `FIRST CLEAR: ${lv.reward} QC`, 170, y, PAL.meterHi); y += 9;
+    drawText(c, !open ? 'LOCKED' : done ? `CLEARED ${done.clears}x · CONFIRM: REPLAY` : 'CONFIRM: PLAY', 170, y, !open ? PAL.dgrey : PAL.hpG);
+    drawSaveStatus(8, VIEW_H - 18);
+  },
+};
+
+// ── story flow: beat → fight(s) with checkpoints → result ──
+class StoryRun {
+  constructor(levelId, ch, stage = 0, hp = null) { this.lv = levelById(levelId); this.ch = ch; this.stage = stage; this.hp = hp; this.t = 0; this.line = 0; }
+  enter() {
+    music('select'); stopAmbience(); this.t = 0;
+    // record where we are, so Continue Story resumes here (fire and forget; status shows on screen)
+    profile.checkpoint(this.lv.id, this.stage, this.hp, FD[this.ch].id).catch(() => {});
+    this.showBeat = this.stage === 0;
+  }
+  update() {
+    this.t++;
+    const m = menuInput();
+    if (m.back) { sfx.back(); go(StoryMenu); return; }
+    if (!(m.ok && this.t > 10)) return;
+    sfx.ok();
+    if (this.showBeat && this.line < this.lv.beat.length - 1) { this.line++; this.t = 0; return; }
+    this.fight();
+  }
+  fight() {
+    const lv = this.lv, f = lv.fights[this.stage], op = fighterIdx(f.op), R = lv.rules || {};
+    const cfg = { winsNeeded: R.winsNeeded || 2, hpPct: R.hpPct || 100, roundSeconds: R.roundSec || settings.roundSec };
+    const maxHp = Math.round(FD[this.ch].hp * (cfg.hpPct / 100));
+    const startFrac = this.hp !== null && this.hp !== undefined ? this.hp : R.playerHp || null;
+    if (startFrac) cfg.hpStart = [Math.max(1, Math.round(maxHp * startFrac)), null];
+    const setup = (s) => { if (R.opMeter) s.p[1].meter = RULES.meterMax; };
+    go(new VersusScreen('story', [this.ch, op], lv.stage, () => go(new MatchScreen('story', [this.ch, op], lv.stage, {
+      level: lv.cpu, cfg, setup, onEnd: (w, st, meta) => this.ended(w, st, meta),
+    }))));
+  }
+  ended(w, st, meta) {
+    const lv = this.lv;
+    if (w !== 0) { go(new StoryResult(this, 'lost')); return; }
+    if (this.stage < lv.fights.length - 1) {
+      // gauntlet: checkpoint before the next fight (health carries if the level says so)
+      const hp = lv.rules.carryHp ? Math.max(0.05, st.p[0].hp / st.p[0].maxHp) : null;
+      go(new StoryResult(this, 'checkpoint', { hp }));
+      return;
+    }
+    const goal = lv.goal === 'flawless' ? st.wins[1] === 0 : lv.goal === 'superFinish' ? !!meta.superKO : true;
+    if (!goal) { go(new StoryResult(this, 'objective')); return; }
+    go(new StoryResult(this, 'won'));
+  }
+  draw() {
+    backdrop(0.7);
+    const lv = this.lv;
+    title('CHAPTER ' + (lv.chapter + 1) + ' · ' + lv.title.toUpperCase(), 6);
+    if (this.showBeat) {
+      const [who, text] = lv.beat[this.line], i = fighterIdx(who);
+      panel(14, 30, 292, 70);
+      drawPortrait(c, who, 22, 38, 'normal', false, 32);
+      drawText(c, FD[i].name, 60, 36, FD[i].color);
+      const shown = Math.floor(this.t * 1.5);
+      let k = 0; for (const l of wrap(text.toUpperCase(), 40)) { drawText(c, l.slice(0, Math.max(0, shown - k * 40)), 60, 47 + k * 9, PAL.white); k++; }
+      drawText(c, `${this.line + 1}/${lv.beat.length}`, 290 - textWidth(`${this.line + 1}/${lv.beat.length}`), 90, PAL.grey);
+    } else {
+      panel(14, 30, 292, 70);
+      drawTextC(c, 'RESUMING FROM CHECKPOINT', VIEW_W / 2, 40, PAL.hpG);
+      drawTextC(c, 'FIGHT ' + (this.stage + 1) + ' OF ' + lv.fights.length + ': ' + FD[fighterIdx(lv.fights[this.stage].op)].name, VIEW_W / 2, 54, PAL.white);
+      if (this.hp) drawTextC(c, 'YOUR HEALTH: ' + Math.round(this.hp * 100) + '%', VIEW_W / 2, 66, PAL.hpY);
+    }
+    panel(14, 106, 292, 34);
+    drawText(c, 'OBJECTIVE', 20, 111, PAL.grey);
+    let y = 120; for (const l of wrap(lv.objective.toUpperCase(), 46)) { drawText(c, l, 20, y, PAL.fxY); y += 8; }
+    drawTextC(c, this.showBeat && this.line < lv.beat.length - 1 ? 'CONFIRM: NEXT LINE · BACK: STORY MENU' : 'CONFIRM: FIGHT · BACK: STORY MENU', VIEW_W / 2, VIEW_H - 12, PAL.white, 1, PAL.ink);
+    drawSaveStatus(14, VIEW_H - 32);
+  }
+}
+class StoryResult {
+  constructor(run, kind, extra = {}) { this.run = run; this.kind = kind; this.extra = extra; this.reward = null; this.err = ''; }
+  enter() {
+    music('select'); stopAmbience(); this.t = 0;
+    const r = this.run, lv = r.lv;
+    if (this.kind === 'checkpoint') {
+      this.busy = true;
+      profile.checkpoint(lv.id, r.stage + 1, this.extra.hp, FD[r.ch].id).then(() => { this.busy = false; }, (e) => { this.busy = false; this.err = e.message; });
+    }
+    if (this.kind === 'won') {
+      this.busy = true; sfx.victorySting();
+      profile.completeLevel(lv.id, FD[r.ch].id).then((res) => { this.reward = res; this.busy = false; }, (e) => { this.busy = false; this.err = e.message; });
+    }
+    this.build();
+    this.unsub = profile.on(() => this.build());
+  }
+  build() {
+    const r = this.run, lv = r.lv, i = levelIndex(lv.id), next = LEVELS[i + 1];
+    const items = [];
+    const leave = (s) => { if (this.unsub) this.unsub(); go(s); };
+    if (this.kind === 'checkpoint') items.push({ label: 'NEXT FIGHT', act: () => leave(new StoryRun(lv.id, r.ch, r.stage + 1, this.extra.hp)) });
+    // the next level opens only once the clear is saved (the server unlocks it)
+    if (this.kind === 'won' && next && this.reward) items.push({ label: 'NEXT LEVEL', act: () => leave(new StoryRun(next.id, r.ch, 0, null)) });
+    if (this.kind === 'won' && !next && this.reward) items.push({ label: 'EPILOGUE', act: () => leave(EpilogueScreen) });
+    if (this.kind === 'lost') items.push({ label: r.stage > 0 ? 'RETRY FROM CHECKPOINT' : 'RETRY', act: () => leave(new StoryRun(lv.id, r.ch, r.stage, r.hp)) });
+    if (this.kind === 'objective') items.push({ label: 'RETRY LEVEL', act: () => leave(new StoryRun(lv.id, r.ch, 0, null)) });
+    if (this.kind === 'won') items.push({ label: 'REPLAY LEVEL', act: () => leave(new StoryRun(lv.id, r.ch, 0, null)) });
+    items.push({ label: 'RETRY SAVE', hidden: () => profile.save.state !== 'failed', act: () => { this.busy = true; profile.retry().then((res) => { this.busy = false; this.err = ''; if (this.kind === 'won' && res) this.reward = res; this.build(); toast('SAVED'); }, (e) => { this.busy = false; this.err = e.message; this.build(); }); } },
+      { label: 'LEVEL SELECT', act: () => leave(LevelSelect) }, { label: 'STORY MENU', act: () => leave(StoryMenu) });
+    const keep = this.menu ? this.menu.i : 0;
+    this.menu = new Menu(visible(items)); this.menu.i = Math.min(keep, this.menu.items.length - 1);
+  }
+  update() { this.t++; if (this.busy) return; this.menu.update(); }
+  draw() {
+    backdrop(0.7);
+    const lv = this.run.lv, k = this.kind;
+    const head = { won: 'LEVEL CLEARED!', lost: 'DEFEATED', objective: 'OBJECTIVE NOT MET', checkpoint: 'CHECKPOINT REACHED' }[k];
+    drawTextCO(c, head, VIEW_W / 2, 18, k === 'won' || k === 'checkpoint' ? PAL.fxY : PAL.hpR, PAL.ink, 2);
+    drawTextC(c, lv.title.toUpperCase(), VIEW_W / 2, 40, PAL.white);
+    panel(60, 52, 200, 50);
+    if (k === 'won') {
+      if (this.busy) drawTextC(c, 'SAVING YOUR PROGRESS...', VIEW_W / 2, 60, PAL.hpY);
+      else if (this.reward) {
+        drawTextCO(c, '+' + this.reward.coins + ' QUAY COINS', VIEW_W / 2, 58, PAL.meterHi, PAL.ink, 1);
+        drawTextC(c, this.reward.first ? 'FIRST CLEAR REWARD' : 'REPLAY REWARD', VIEW_W / 2, 70, PAL.bone);
+        drawTextC(c, this.reward.next ? 'NEXT LEVEL UNLOCKED' : 'CAMPAIGN COMPLETE!', VIEW_W / 2, 80, PAL.hpG);
+        drawTextC(c, 'BALANCE: ' + profile.coins + ' QC', VIEW_W / 2, 90, PAL.white);
+      } else { drawTextC(c, 'NOT SAVED YET', VIEW_W / 2, 58, PAL.hpR); let y = 68; for (const l of wrap((this.err || '').toUpperCase(), 38).slice(0, 2)) { drawTextC(c, l, VIEW_W / 2, y, PAL.bone); y += 9; } drawTextC(c, 'PICK RETRY SAVE WHEN YOU ARE ONLINE', VIEW_W / 2, 88, PAL.fxY); }
+    }
+    if (k === 'checkpoint') { drawTextC(c, this.busy ? 'SAVING CHECKPOINT...' : profile.save.state === 'failed' ? 'CHECKPOINT NOT SAVED: PICK RETRY SAVE' : 'CHECKPOINT SAVED', VIEW_W / 2, 62, this.err ? PAL.hpR : PAL.hpG); if (this.extra.hp) drawTextC(c, 'HEALTH CARRIED: ' + Math.round(this.extra.hp * 100) + '%', VIEW_W / 2, 74, PAL.hpY); drawTextC(c, 'CONTINUE STORY RESUMES FROM HERE', VIEW_W / 2, 86, PAL.bone); }
+    if (k === 'lost') { drawTextC(c, 'NO COINS LOST. TRY AGAIN!', VIEW_W / 2, 64, PAL.white); if (this.run.stage > 0) drawTextC(c, 'YOU KEEP YOUR CHECKPOINT', VIEW_W / 2, 76, PAL.hpG); }
+    if (k === 'objective') { drawTextC(c, 'YOU WON, BUT THE GOAL WAS:', VIEW_W / 2, 60, PAL.white); let y = 70; for (const l of wrap(lv.objective.toUpperCase(), 34)) { drawTextC(c, l, VIEW_W / 2, y, PAL.fxY); y += 9; } }
+    panel(100, 108, 120, this.menu.items.length * 10 + 8);
+    if (!this.busy) this.menu.draw(106, 112, 108, 10);
+    drawSaveStatus(8, VIEW_H - 18);
+  }
+}
+const EpilogueScreen = {
+  enter() { this.t = 0; music('menu'); },
+  update() { this.t++; const m = menuInput(); if (this.t > 60 && (m.ok || m.back)) go(StoryMenu); },
+  draw() {
+    backdrop(0.75); title('EPILOGUE: THE HARBOUR IS OURS', 6);
+    EPILOGUE.forEach(([who, line], k) => {
+      if (this.t < k * 60) return;
+      const y = 28 + k * 40;
+      drawPortrait(c, who, 16, y, 'win', false, 32);
+      let j = 0; for (const l of wrap(line.toUpperCase(), 42)) { drawText(c, l, 54, y + 6 + j * 9, PAL.white); j++; }
+    });
+    if (this.t > 200) drawTextC(c, 'THANKS FOR PLAYING THE STORY · CONFIRM', VIEW_W / 2, VIEW_H - 12, PAL.fxY, 1, PAL.ink);
+  },
+};
+
+// ── shop: exclusive fighters + coin packs ──
+const ShopScreen = {
+  enter() { music('select'); stopAmbience(); this.tab = this.tab || 0; this.i = 0; profile.refresh(); },
+  items() { return this.tab === 0 ? EXCLUSIVES : COIN_PACKS; },
+  update() {
+    const m = menuInput();
+    if (m.left || m.right) { this.tab = 1 - this.tab; this.i = 0; sfx.menu(); }
+    const n = this.items().length;
+    if (m.up) { this.i = (this.i + n - 1) % n; sfx.menu(); }
+    if (m.down) { this.i = (this.i + 1) % n; sfx.menu(); }
+    if (m.back) { sfx.back(); go(MainMenu); return; }
+    if (m.ok) { sfx.ok(); this.tab === 0 ? this.buyFighter(EXCLUSIVES[this.i]) : this.buyPack(COIN_PACKS[this.i]); }
+  },
+  buyFighter(ex) {
+    const f = FD[fighterIdx(ex.id)];
+    if (profile.owns(ex.id)) { screen = new Notice(this, [f.name + ' IS ALREADY YOURS', 'PICK THEM ON ANY CHARACTER SELECT SCREEN.']); return; }
+    if (profile.coins < ex.price) { screen = new Notice(this, ['NOT ENOUGH QUAY COINS', `${f.name} COSTS ${ex.price} QC. YOU HAVE ${profile.coins}.`, 'EARN COINS IN STORY MODE, OR GET A PACK.']); return; }
+    screen = new Confirm(this, [`UNLOCK ${f.name}?`, `SPEND ${ex.price} QUAY COINS`, `BALANCE AFTER: ${profile.coins - ex.price} QC`], () => {
+      profile.buy(ex.id).then(() => { screen = new Notice(this, [`${f.name} UNLOCKED!`, 'FIND THEM ON THE CHARACTER SELECT SCREEN.']); sfx.victorySting(); },
+        (e) => { screen = new Notice(this, ['PURCHASE NOT COMPLETED', e.message.toUpperCase().slice(0, 44), 'NO COINS WERE SPENT.']); });
+    }, { yes: 'BUY', no: 'CANCEL' });
+  },
+  buyPack(pk) {
+    if (!profile.server) { screen = new Notice(this, ['COIN PACKS NEED THE GAME SERVER', 'RUN node server.js (SEE README).', 'STORY COINS STILL WORK AS A GUEST.']); return; }
+    if (!profile.signedIn) { screen = new Confirm(this, ['SIGN IN TO BUY COIN PACKS', 'COINS ARE ADDED TO YOUR ACCOUNT.'], () => openAccountForm('signin', { profile, input }), { yes: 'SIGN IN', no: 'BACK' }); return; }
+    if (profile.server.payments === 'off') { screen = new Notice(this, ['COIN PACKS ARE UNAVAILABLE RIGHT NOW']); return; }
+    const test = profile.server.payments === 'test';
+    screen = new Confirm(this, [`${pk.name.toUpperCase()}: ${pk.coins} QUAY COINS`, `PRICE: ${formatPrice(pk.amount, pk.currency)}${test ? ' (TEST MODE, NO REAL MONEY)' : ''}`, 'YOU WILL GO TO A SECURE CHECKOUT PAGE.', 'COINS ARE ADDED AFTER PAYMENT IS CONFIRMED.'], () => {
+      screen = new Notice(this, ['OPENING CHECKOUT...']);
+      api.checkout(pk.id).then((r) => { location.href = r.url; }, (e) => { screen = new Notice(this, ['COULD NOT START CHECKOUT', e.message.toUpperCase().slice(0, 44), 'YOU WERE NOT CHARGED.']); });
+    }, { yes: 'CHECKOUT', no: 'CANCEL' });
+  },
+  draw() {
+    backdrop(0.7); title('QUAY COIN SHOP', 4);
+    ['EXCLUSIVE FIGHTERS', 'COIN PACKS'].forEach((t, k) => { const x = k === 0 ? 70 : 200; drawTextC(c, (this.tab === k ? '> ' : '') + t, x, 18, this.tab === k ? PAL.fxY : PAL.grey); });
+    drawText(c, 'BALANCE: ' + profile.coins + ' QC', 8, 28, PAL.meterHi);
+    if (this.tab === 0) {
+      EXCLUSIVES.forEach((ex, k) => {
+        const i = fighterIdx(ex.id), f = FD[i], b = BIOS[i], x = 8 + k * 156, y = 38, sel = k === this.i, own = profile.owns(ex.id);
+        panel(x, y, 150, 118, sel ? PAL.ui2 : PAL.ui1); if (sel) selFrame(x, y, 150, 118);
+        drawPortrait(c, f.id, x + 4, y + 4, own ? 'win' : 'normal', false, 32);
+        drawText(c, f.name, x + 40, y + 6, f.color); drawText(c, b.job, x + 40, y + 15, PAL.bone); drawText(c, 'HP ' + f.hp + ' · ' + b.style.slice(0, 18), x + 40, y + 24, PAL.grey);
+        let yy = y + 40;
+        for (const l of wrap('POWER: ' + f.moves.sp.name.toUpperCase() + ' - ' + b.plan.toUpperCase(), 34).slice(0, 3)) { drawText(c, l, x + 4, yy, PAL.hpG); yy += 8; }
+        drawText(c, 'ALSO: ' + f.moves.spF.name.toUpperCase() + ', ' + f.moves.spD.name.toUpperCase(), x + 4, yy + 1, PAL.white); yy += 9;
+        drawText(c, 'SUPER: ' + f.moves.su.name.toUpperCase(), x + 4, yy + 1, PAL.meterHi);
+        drawTextCO(c, own ? 'OWNED' : ex.price + ' QC', x + 75, y + 104, own ? PAL.hpG : PAL.fxY, PAL.ink, 1);
+      });
+    } else {
+      const test = profile.server && profile.server.payments === 'test';
+      COIN_PACKS.forEach((pk, k) => {
+        const y = 40 + k * 34, sel = k === this.i;
+        panel(40, y, 240, 30, sel ? PAL.ui2 : PAL.ui1); if (sel) selFrame(40, y, 240, 30);
+        drawText(c, pk.name.toUpperCase(), 48, y + 5, PAL.white);
+        drawText(c, pk.coins + ' QUAY COINS', 48, y + 16, PAL.meterHi);
+        drawTextCO(c, formatPrice(pk.amount, pk.currency), 248, y + 9, PAL.fxY, PAL.ink, 1);
+      });
+      drawTextC(c, !profile.server ? 'COIN PACKS NEED THE GAME SERVER' : !profile.signedIn ? 'SIGN IN TO BUY COIN PACKS' : test ? 'TEST MODE: NO REAL MONEY IS CHARGED' : 'PAYMENTS ARE SECURE HOSTED CHECKOUT', VIEW_W / 2, 146, test ? PAL.fxO : PAL.bone);
+      drawTextC(c, 'PACKS ARE OPTIONAL. EVERY STORY LEVEL IS FREE.', VIEW_W / 2, 155, PAL.grey);
+    }
+    drawSaveStatus(8, VIEW_H - 18);
+    drawTextC(c, 'LEFT/RIGHT: TAB · CONFIRM: BUY · BACK: MENU', 220, VIEW_H - 18, PAL.grey);
+  },
+};
+// returning from the hosted checkout (?checkout=success|cancel|failed&order=...)
+class CheckoutResult {
+  constructor(kind, order) { this.kind = kind; this.order = order; this.state = 'checking'; this.info = null; this.msg = ''; }
+  enter() { music('menu'); this.t = 0; this.run(); }
+  async run() {
+    await profile.ready;
+    if (!profile.signedIn) { this.state = 'signed_out'; return; }
+    try {
+      if (this.kind === 'cancel') { const r = await api.cancelOrder(this.order); this.info = { status: r.status, balance: r.balance }; }
+      else {
+        // the server credits coins only after it verifies the payment notification; poll for it
+        for (let k = 0; k < 20; k++) { const r = await api.order(this.order); this.info = { ...r.order, balance: r.balance }; if (r.order.status !== 'pending' && r.order.status !== 'processing') break; await new Promise((res) => setTimeout(res, 1000)); }
+      }
+      await profile.refresh();
+      this.state = 'done';
+    } catch (e) { this.state = 'error'; this.msg = e.message; }
+  }
+  update() { this.t++; const m = menuInput(); if (this.state !== 'checking' && (m.ok || m.back)) { sfx.ok(); go(ShopScreen); } }
+  draw() {
+    backdrop(0.75); title('CHECKOUT', 6);
+    panel(30, 40, 260, 90);
+    const L = (t, y, col) => drawTextC(c, t, VIEW_W / 2, y, col);
+    const i = this.info;
+    if (this.state === 'checking') L(this.kind === 'cancel' ? 'CANCELLING...' : 'CONFIRMING YOUR PAYMENT...', 70, PAL.hpY);
+    else if (this.state === 'signed_out') { L('SIGN IN TO SEE THIS ORDER', 62, PAL.fxO); L('YOUR COINS ARE SAFE ON YOUR ACCOUNT', 76, PAL.bone); }
+    else if (this.state === 'error') { L('COULD NOT CHECK THE ORDER', 62, PAL.hpR); L(this.msg.toUpperCase().slice(0, 40), 76, PAL.bone); }
+    else if (i && i.status === 'paid') { drawTextCO(c, 'PAYMENT SUCCESSFUL', VIEW_W / 2, 52, PAL.hpG, PAL.ink, 1); L('+' + i.coins + ' QUAY COINS ADDED', 70, PAL.meterHi); L('NEW BALANCE: ' + i.balance + ' QC', 82, PAL.white); L('PAID ' + i.price + ' (TEST MODE)', 96, PAL.grey); }
+    else if (i && i.status === 'canceled') { drawTextCO(c, 'PAYMENT CANCELED', VIEW_W / 2, 52, PAL.fxO, PAL.ink, 1); L('NO MONEY WAS TAKEN.', 70, PAL.white); L('BALANCE UNCHANGED: ' + i.balance + ' QC', 82, PAL.white); }
+    else if (i && i.status === 'failed') { drawTextCO(c, 'PAYMENT FAILED', VIEW_W / 2, 52, PAL.hpR, PAL.ink, 1); L('YOUR PAYMENT DID NOT GO THROUGH.', 70, PAL.white); L('YOU WERE NOT CHARGED. BALANCE: ' + i.balance + ' QC', 82, PAL.white); }
+    else if (i) { drawTextCO(c, 'PAYMENT PENDING', VIEW_W / 2, 52, PAL.hpY, PAL.ink, 1); L('WE HAVE NOT HEARD BACK FROM THE PAYMENT', 70, PAL.white); L('PROVIDER YET. COINS ARRIVE WHEN IT CONFIRMS.', 80, PAL.white); }
+    if (this.state !== 'checking') L('CONFIRM: BACK TO THE SHOP', 120, PAL.grey);
+  }
+}
+
+// ── practice submenu (keeps the main menu short) ──
+const PracticeMenu = {
+  enter() { music('menu'); this.menu = this.menu || new Menu([
+    { label: 'TRAINING', act: () => go(new SelectScreen('training')) },
+    { label: 'COMBO TRIALS', act: () => go(new SelectScreen('trials')) },
+    { label: 'TUTORIAL', act: () => go(new SelectScreen('tutorial')) },
+    { label: 'MOVE LIST', act: () => { MoveListScreen.ret = null; go(MoveListScreen); } },
+    { label: 'BACK', act: () => go(MainMenu) },
+  ], { back: () => go(MainMenu) }); },
+  update() { this.menu.update(); },
+  draw() { backdrop(); title('PRACTICE', 8); panel(100, 40, 120, 60); this.menu.draw(108, 46, 104, 10); },
+};
+
 // ── main loop ───────────────────────────────────────────────────────────────
 // The fixed 60 Hz simulation is driven by a timer, independent of rendering:
 // browsers throttle requestAnimationFrame for occluded windows, and a stalled
@@ -1059,7 +1487,7 @@ function tick() {
   let steps = 0;
   while (acc >= STEP && steps < 8) {
     input.poll();
-    screen.update();
+    if (!G.modal) screen.update(); // HTML overlays (account forms) pause the game screen underneath
     G.frame++;
     acc -= STEP; steps++;
     if (G.toast && --G.toast.t <= 0) G.toast = null;
@@ -1090,5 +1518,12 @@ else if (params.has('join')) { go(MainMenu); go(new ConnectScreen('guest', clean
 else if (['local', 'training', 'cpu'].includes(params.get('mode'))) {
   const ch = (params.get('chars') || '0,1').split(',').map((v) => Math.max(0, Math.min(N - 1, Number(v) || 0)));
   go(new MatchScreen(params.get('mode'), ch, Number(params.get('stage') || 0)));
+} else if (params.has('reset')) {
+  const token = params.get('reset'); history.replaceState(null, '', location.pathname);
+  go(MainMenu); go(AccountScreen);
+  profile.ready.then(() => openAccountForm('reset', { profile, input, token, done: (r) => { if (r) toast('PASSWORD CHANGED. YOU ARE SIGNED IN.', 200); } }));
+} else if (params.has('checkout') && params.has('order')) {
+  const kind = params.get('checkout'), order = params.get('order'); history.replaceState(null, '', location.pathname);
+  go(MainMenu); go(new CheckoutResult(['success', 'cancel', 'failed'].includes(kind) ? kind : 'failed', order));
 } else go(TitleScreen);
 requestAnimationFrame(loop);

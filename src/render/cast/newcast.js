@@ -30,7 +30,7 @@ const efHead = {
     '.ssssswpwp..', '.dssssssssn.', '..dssssss...', '...sssmss...', '....ssss....'],
   cols: { y: PAL.yel1, Y: PAL.yel0, L: PAL.lampHi, h: PAL.ink2, s: PAL.skC2, d: PAL.skC1, K: PAL.ink, w: PAL.white, p: PAL.ink, n: PAL.skC1, m: PAL.skC0 },
 };
-function drawEfua(b, Q) {
+export function drawEfua(b, Q, H = efHead) {
   const B = efBody, J = solve(B, Q), R = B.r;
   inkCapsule(b, J.armF[0], J.armF[1], R.ua, PAL.nav0);
   inkCapsule(b, J.armF[1], J.armF[2], R.fa, PAL.nav0);
@@ -51,7 +51,7 @@ function drawEfua(b, Q) {
   const bl = add(J.H, p, -B.waist / 2), br = add(J.H, p, B.waist / 2);
   b.capsule(bl[0], bl[1] + 1, br[0], br[1] + 1, 1.2, PAL.gold0);
   const pouch = add(J.H, p, -B.waist / 2 - 1); b.capsule(pouch[0], pouch[1], pouch[0], pouch[1] - 4, 2.2, PAL.wd1);
-  drawHead(b, efHead, J, Q);
+  drawHead(b, H, J, Q);
   inkCapsule(b, J.armN[0], J.armN[1], R.ua, PAL.nav2);
   inkCapsule(b, J.armN[1], J.armN[2], R.fa, PAL.nav2);
   if (Q.tool === 'wrench') { const z = prop(b, J, J.foreAngN, 9, 1.1, PAL.grey); b.disc(z[0], z[1], 2, PAL.grey); }
@@ -154,7 +154,7 @@ const kwHead = {
     'dssssssssssn', '.dsWWWsssWWn', '.dWWWWWmmWW.', '..WWWWWWWW..', '...WWWWWW...', '....WWWW....'],
   cols: { s: PAL.skA2, S: PAL.skA3, d: PAL.skA1, W: PAL.white, K: PAL.ink, n: PAL.skA1, m: PAL.skA0 },
 };
-function drawKwame(b, Q) {
+export function drawKwame(b, Q, H = kwHead) {
   const B = kwBody, J = solve(B, Q), R = B.r;
   inkCapsule(b, J.armF[0], J.armF[1], R.ua, PAL.skA1);
   inkCapsule(b, J.armF[1], J.armF[2], R.fa, PAL.skA1);
@@ -170,7 +170,7 @@ function drawKwame(b, Q) {
   // striped sailor singlet
   const p = torsoPoly(b, J, B, PAL.sgl1);
   for (let k = 1; k < 7; k++) { const y = B.torso * k / 7; const a = add(add(J.H, dir(J.td), y), p, -B.waist / 2), c = add(add(J.H, dir(J.td), y), p, B.waist / 2 + k * 0.7); b.capsule(a[0], a[1], c[0], c[1], 0.6, PAL.strp); }
-  drawHead(b, kwHead, J, Q);
+  drawHead(b, H, J, Q);
   inkCapsule(b, J.armN[0], J.armN[1], R.ua, PAL.skA2);
   inkCapsule(b, J.armN[1], J.armN[2], R.fa, PAL.skA2);
   if (Q.mallet !== 0) {

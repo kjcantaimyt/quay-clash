@@ -90,7 +90,7 @@ if (process.argv[1].endsWith('netsim.test.mjs')) {
   }
   // every fighter, every Special and Super, infinite meter, under 120ms ±40 / 8% loss
   const KEYS = ['sp', 'spF', 'spD', 'su'];
-  const NF = 8; // roster size
+  const NF = 10; // roster size
   for (let a = 0; a < NF; a++) {
     const b = (a + 1 + (a % 2)) % NF;
     const r = runNetSim({ latency: 120, jitter: 40, loss: 0.08, seed: 10 + a, ticks: 5400, chars: [a, b], infMeter: true });

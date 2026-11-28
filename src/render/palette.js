@@ -55,4 +55,6 @@ export const ALT = {
   akua: { [PAL.grn1]: PAL.pur1, [PAL.grn2]: PAL.pur2, [PAL.grn0]: PAL.pur0, [PAL.grn3]: PAL.pur3, [PAL.mag1]: PAL.teal1, [PAL.mag2]: PAL.teal2 },
   esi: { [PAL.es0]: PAL.grn0, [PAL.es1]: PAL.grn1, [PAL.es2]: PAL.grn2, [PAL.es3]: PAL.grn3, [PAL.red1]: PAL.char1, [PAL.red2]: PAL.char2 },
   kofi: { [PAL.kf0]: PAL.nav0, [PAL.kf1]: PAL.nav1, [PAL.kf2]: PAL.nav2, [PAL.kf3]: PAL.elec },
+  naa: { [PAL.nav0]: PAL.pur0, [PAL.nav1]: PAL.pur1, [PAL.nav2]: PAL.pur2 },
+  kwesi: { [PAL.sgl1]: PAL.lim1, [PAL.sgl0]: PAL.lim2 },
 };

@@ -72,3 +72,38 @@ Controller-only flow: launch → A claims P1 → menu → pad 2 A claims P2 and 
   - The loop started (buffer 3.00 s), and the sequencer scheduled 0 notes afterwards.
   - An arena without a recording (`crane`) kept its built-in track.
   - The test file was then removed.
+
+# v1.5.0: accounts, story campaign, saves, Quay Coins, shop, payments (tested 2026-11-28)
+- **New:**
+  - Server API (`server/api.js`) with accounts, sessions, password reset, saves, story rewards, the shop and payments.
+  - A 10-level campaign (`src/data/campaign.js`).
+  - Coin economy (`src/data/economy.js`).
+  - Two shop-exclusive fighters, Captain Naa and Kwesi "Tugboat". They're built on the Efua and Kwame rigs with new heads, colours, move sets, portraits, voices, trials and CPU plans.
+  - Account forms as an HTML overlay.
+  - Story, level select, shop, checkout-result and account screens.
+  - Online protocol bumped to 7 because the roster changed.
+- **Automated:** `tests/accounts.test.mjs` starts the real server with a throwaway database and checks 39 things over HTTP. All pass. They include:
+  - Sign-up; duplicate email and weak password refused; requests without the CSRF header refused.
+  - Locked levels refused; level 1 awards 100 coins and unlocks level 2; replay reward; a retried request isn't applied twice; checkpoints.
+  - Signing out ends the session; a wrong password is refused; signing back in resumes coins and checkpoint.
+  - **Two accounts have separate saves.**
+  - Password reset by emailed link (dev outbox), with the same reply for unknown emails, and links working once only.
+  - Buying with too few coins is refused; buying Captain Naa works; **a duplicate purchase is refused**; one account's purchase doesn't show on another.
+  - **Coin pack checkout:** price and coins are shown first, and nothing is credited before payment. After the signed notification, 1,200 coins are credited. **A replayed notification and a second payment attempt don't credit twice**, and a forged signature is rejected.
+  - **Cancel leaves the balance unchanged**, and a canceled order can't be paid later. A declined card leaves the balance unchanged.
+  - One account can't read another's orders, and the database file is never served.
+- **All 8 suites pass** (201 PASS lines), including online rollback runs for all 10 fighters.
+- **Browser, against the real local server:**
+  - Created an account through the form.
+  - In Story Mode, the scene and objective showed, and the result screen showed "+100 Quay Coins, next level unlocked, saved to account". *The KO was forced through the debug hook rather than played.*
+  - Signed out and back in, and **Continue Story resumed at level 2** with 100 coins.
+  - Bought the 3,000-coin pack through the test checkout. The game came back with "Payment successful, balance 3,100".
+  - Bought Captain Naa (confirm dialog showed balance after 1,600). A second buy said she's already owned.
+  - **Canceled a pack checkout:** "No money was taken. Balance unchanged: 1,600."
+  - **Created a second account:** 0 coins, level 1, Captain Naa locked on the select screen.
+  - **Guest mode** on a plain static server (like GitHub Pages): cleared level 1 and it showed "Saved on this device".
+  - **Save failure:** stopped the server before a level ended. The result showed "Not saved yet", hid Next Level and offered Retry save. After restarting the server, Retry save credited the clear exactly once.
+- **Not tested:**
+  - Real Stripe test-mode checkout (needs your `sk_test_` key and `stripe listen`).
+  - Real email delivery (dev outbox only).
+  - Playing the campaign through by hand (the browser runs forced the KO).

@@ -9,6 +9,8 @@
     "akua":  { "name": "AKUA",      "voice": "Microsoft Hazel",  "pitch": "+8%",  "rate": "0.85" },
     "esi":   { "name": "ESI",       "voice": "Microsoft Susan",  "pitch": "+2%",  "rate": "1.25" },
     "kofi":  { "name": "KOFI",      "voice": "Microsoft George", "pitch": "-18%", "rate": "0.85" },
+    "naa":   { "name": "CAPTAIN NAA", "voice": "Microsoft Hazel", "pitch": "-8%",  "rate": "1.0" },
+    "kwesi": { "name": "KWESI",     "voice": "Microsoft George", "pitch": "-10%", "rate": "0.9" },
     "ann":   { "name": "ANNOUNCER", "voice": "Microsoft Susan",  "pitch": "-12%", "rate": "0.95" }
   },
   "lines": {
@@ -60,6 +62,18 @@
     "kofi.super":  ["Lighthouse!"],
     "kofi.win":    ["Light stays on. Always.", "Log it in the book."],
 
+    "naa.intro":   ["All hands. This harbour is ours.", "Salt Wind does not wait for the tide."],
+    "naa.exert":   ["Hah!", "Heave!", "Yah!"],
+    "naa.hurt":    ["Argh!", "Ah!"],
+    "naa.super":   ["Full sail!"],
+    "naa.win":     ["Log it, Kofi. Salt Wind wins.", "Back to the ship."],
+
+    "kwesi.intro": ["I have towed bigger than you.", "Rope's tight. Let's go."],
+    "kwesi.exert": ["Hup!", "Huh!", "Heave!"],
+    "kwesi.hurt":  ["Oof!", "Ugh!"],
+    "kwesi.super": ["Bow wave!"],
+    "kwesi.win":   ["Towed in. Next job.", "Iron Tug never lets go."],
+
     "ann.round1": ["Round one."], "ann.round2": ["Round two."], "ann.round3": ["Round three."], "ann.round4": ["Round four."], "ann.round5": ["Round five."],
     "ann.final":  ["Final round!"],
     "ann.fight":  ["Fight!"],
@@ -69,6 +83,7 @@
     "ann.draw":   ["Draw game."],
     "ann.win.ato": ["Anchor wins!"], "ann.win.adjoa": ["Spokes wins!"], "ann.win.efua": ["Live Wire wins!"],
     "ann.win.yaw": ["Big Signal wins!"], "ann.win.kwame": ["Keel wins!"], "ann.win.akua": ["Green Thumb wins!"],
-    "ann.win.esi": ["Fare wins!"], "ann.win.kofi": ["Beacon wins!"]
+    "ann.win.esi": ["Fare wins!"], "ann.win.kofi": ["Beacon wins!"],
+    "ann.win.naa": ["Captain wins!"], "ann.win.kwesi": ["Tugboat wins!"]
   }
 }

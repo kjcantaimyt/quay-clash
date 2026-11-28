@@ -18,10 +18,16 @@ It runs in any modern browser, needs no install, and plays with keyboard, contro
 | **Akua "Green Thumb" Sarpong** (67) | Rooftop gardener above the market | Traps and planning | **Vine Trap:** seeds a snare where you must walk | Harvest Season |
 | **Esi "Fare" Boateng** (29) | Trotro mate (minibus conductor) | Rushdown and cross-ups | **Next Stop:** sprints straight through you and elbows you from behind | Full Load |
 | **Kofi "Beacon" Ansah** (58) | Keeper of the Old Quay lighthouse | Zoning and overheads | **Lamp Sweep:** a head-height beam that you have to crouch under | Lighthouse |
+| **Captain Naa Adjeley** (41) · *shop exclusive* | Captain of the Salt Wind fleet | Long reach and pull | **Anchor Chain:** a long chain lash that reels the opponent in | Full Sail |
+| **Kwesi "Tugboat" Asante** (49) · *shop exclusive* | Skipper of the Iron Tug company | Armoured grappler | **Full Steam:** a charge that shrugs off hits, plus the Tow Line grab | Bow Wave |
 
 Every fighter has two more specials, a follow-up (press Special again mid-move), and a cinematic Super: when it connects, the camera swings to a front shot and then over the shoulder. They all have rivalries with each other, and each has an Arcade ending.
 
 ## What's in the game
+
+- **Story mode: Tides of Old Quay.** Two rival crews, Salt Wind and Iron Tug, want the harbour's berth leases, and Old Quay fights back. It has 10 levels in 3 chapters. Each level has a story scene, a clear objective and its own challenge: a full-meter opponent, beating the clock, starting hurt, two-fight gauntlets, a flawless win, finishing with a Super, and sudden death. The CPU gets tougher as you go. Winning unlocks the next level, and you can replay any cleared level. **Continue Story** resumes from your latest checkpoint, including mid-gauntlet with your carried-over health.
+- **Accounts and saved progress.** Create an account, sign in, sign out and reset your password. Story progress, checkpoints, Quay Coins and owned fighters save to your account automatically, so you can continue on another device. The screen shows whether each save worked, and offers **Retry save** if it didn't. Without an account (or on a static host) you play as a guest, and progress saves in that browser.
+- **Quay Coins and the shop.** You earn coins from story levels (a full first-time clear earns 2,240) and can unlock two exclusive fighters at 1,500 each. The shop shows each fighter's price, abilities and owned status, asks before spending, and won't sell you a fighter twice. Optional coin packs are sold through a hosted checkout (see **Payments** below). Every story level is playable without spending anything.
 
 - **Difficulty:** Easy, Normal, Hard or Master for Arcade, Survival and Versus CPU. Pick it with Left/Right on the Arcade or Survival screen, or under Settings → CPU DIFFICULTY.
 - **Modes:** Arcade (5 fights and an ending), Survival (endless one-round fights; your health carries over), Versus local, Versus CPU (5 difficulty levels), Online, Training (dummy settings, hitboxes, frame data, input display), Combo Trials (32 trials) and a Tutorial.
@@ -51,6 +57,38 @@ Tests (headless, a few minutes):
 ```powershell
 node tests/run-all.mjs
 ```
+
+## Accounts, saves and payments (server)
+
+Accounts, cloud saves and coin packs need the game server: `node server.js`. It stores everything in `data/quayclash.json`, which is kept out of Git, so back it up. The static GitHub Pages copy runs in **guest mode** (saves in the browser only, no coin packs).
+
+**How it's secured**
+- Passwords are hashed with scrypt.
+- Sessions are random tokens in HttpOnly, SameSite cookies.
+- Every change request needs an `X-QC` header, which blocks cross-site forms.
+- Logins, sign-ups and password resets are rate-limited.
+- Password reset links are single-use, last 30 minutes, and sign you out on every other device.
+- Coins only ever change on the server:
+  - Story rewards are awarded there.
+  - Shop purchases are checked against the balance and against fighters you already own.
+  - Retried requests carry an ID, so they can't be applied twice.
+- The client still reports its own wins, so a determined cheater could fake story clears. Server-side match verification would be the next step.
+
+**Password reset email:** in development the reset link is printed in the server console and shown at `/api/dev/outbox`. Before real players use it, connect an email service in `server/api.js` (the `forgot` route) and set `NODE_ENV=production`, which turns off the dev outbox.
+
+### Payments (test mode first)
+Coin packs: **Pocket Change** 500 coins for $0.99, **Trotro Fare Jar** 1,200 for $1.99, **Harbour Chest** 3,000 for $4.99. The game shows the real-money price and the coin amount before checkout.
+
+- **No configuration:** the server uses its built-in **TEST CHECKOUT**, a hosted-style payment page clearly marked *test mode, no real money*. It has Pay, decline and cancel buttons, so you can try every outcome.
+- **Stripe Checkout (test mode):** set these, then restart the server:
+  ```powershell
+  $env:STRIPE_SECRET_KEY = "sk_test_..."     # from your Stripe dashboard, test mode
+  $env:STRIPE_WEBHOOK_SECRET = "whsec_..."   # from: stripe listen --forward-to localhost:8787/api/webhooks/stripe
+  node server.js
+  ```
+  The server refuses live keys (`sk_live_`) unless you also set `STRIPE_ALLOW_LIVE=1`. Use Stripe's test card `4242 4242 4242 4242`.
+- **When coins are credited:** only after the server **verifies a signed payment notification** (Stripe's `checkout.session.completed` webhook, or the test checkout's signed equivalent). Repeated notifications and repeated payment attempts credit an order **once**. A canceled or failed payment leaves the balance unchanged, and the game shows a clear success, canceled or failed screen when you return.
+- **Note:** the Stripe path is implemented but has not been run against Stripe here (it needs your Stripe test keys). The built-in test checkout uses the same verification code.
 
 ## Controls
 
@@ -94,7 +132,10 @@ server.js                        static server + WebSocket room relay (zero depe
 src/sim/sim.js                   deterministic 60 Hz simulation (integer math, JSON state, FNV hash)
 src/data/fighters.js             editable move data: frames, damage, boxes, powers, Supers
 src/data/story.js, trials.js     bios, rivalries, endings, move list text, combo trials
-src/net/                         rollback session, room protocol, relay and WebRTC transports
+src/net/                         rollback session, room protocol, relay and WebRTC transports, /api client
+src/data/campaign.js, economy.js story levels, rewards, coin packs and shop prices (shared with the server)
+src/game/profile.js              account/guest profile: saves with status and retry
+server/api.js, server/db.js      accounts, sessions, password reset, saves, story rewards, shop, payments
 src/render/                      pixel art: pose sprites (cast/), portraits, arenas, camera, Super cutaways
 src/audio/                       synthesized effects, chiptune sequencer and tracks, voice and announcer cues
 src/input/                       keyboard / controller / touch mapping, CPU opponent, test bot

@@ -1,21 +1,27 @@
 // Quay Clash server — zero dependencies (Node 18+).
 //   • serves the game's static files
 //   • /ws : WebSocket room relay for online matches (create / join by code)
+//   • /api/* : accounts, saves, story rewards, coin shop, payments (server/api.js)
 // Usage:  node server.js [port]      (default 8787, listens on all interfaces)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createApi } from './server/api.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.argv[2] || process.env.PORT || 8787);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8',
-  '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.wav': 'audio/wav' };
+  '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
+const api = createApi({ root: ROOT, port: PORT });
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/pay/test/')) { await api.route(req, res); return; }
+  // never serve the database or server code as static files
+  if (/^\/(data|server)(\/|$)/.test(url.pathname)) { res.writeHead(404); res.end('not found'); return; }
   if (url.pathname === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, rooms: rooms.size })); return; }
   let p = decodeURIComponent(url.pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -120,4 +126,5 @@ setInterval(() => { // drop rooms nobody joined within an hour
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Quay Clash running:  http://localhost:${PORT}/`);
   console.log(`Relay endpoint:      ws://<this-host>:${PORT}/ws`);
+  console.log(`Accounts & saves:    ${process.env.QC_DB || 'data/quayclash.json'} · payments: ${api.payments === 'test' ? 'TEST MODE (built-in test checkout, no real money)' : api.payments}`);
 });
