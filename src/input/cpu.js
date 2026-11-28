@@ -1,6 +1,6 @@
 // CPU opponent for Versus CPU and Arcade. It reads the (local) match state
 // like a player watching the screen, with a reaction delay that shrinks as
-// `level` rises (0..4), and plays each fighter's real kit: signature power,
+// `level` rises (0..5; 5 is MASTER difficulty), and plays each fighter's real kit: signature power,
 // directional specials, throws, guard and the Super when the meter is full.
 import { BTN, S, FD, SUB } from '../sim/sim.js';
 import { RULES } from '../data/fighters.js';
@@ -11,6 +11,8 @@ const PLANS = {
   efua: { range: 50, far: (d) => d > 60 && d < 100 ? 'spF' : null, close: ['5L', '5H', 'spF'], poke: '5H', power: (f, d, s, me) => !s.obj.some((q) => q.owner === me && q.k === 'node') && d > 50 ? 'sp' : null, anti: 'spD' },
   yaw: { range: 40, far: (d) => d > 70 && d < 170 ? 'sp' : null, close: ['2L', '5L', '5H', 'sp'], anti: '2H' },
   kwame: { range: 40, far: () => null, close: ['5L', '5H', 'spD'], power: (f, d, s, me) => d > 80 && !s.obj.some((q) => q.owner === me && q.k === 'barrier') ? 'sp' : null, grab: 'spF', anti: '2H' },
+  esi: { range: 44, far: (d) => d > 40 && d < 70 ? 'sp' : d > 110 && d < 190 ? 'spF' : null, close: ['2L', '5L', '5H', 'sp'], poke: '5H', anti: 'spD' },
+  kofi: { range: 52, far: (d) => d > 80 ? 'sp' : null, close: ['5L', '5H', 'sp'], poke: '5L', power: (f, d) => d > 30 && d < 60 ? 'spD' : null, anti: 'spF' },
   akua: { range: 52, far: (d) => d > 70 && d < 110 ? 'spF' : null, close: ['2L', '5L', '5H', 'spD'], poke: '5H', power: (f, d, s, me) => d > 70 && !s.obj.some((q) => q.owner === me && q.k === 'trap') ? 'sp' : null, anti: 'spD' },
 };
 
@@ -18,8 +20,9 @@ export function makeCpu(me, level = 1) {
   let plan = [], wait = 0, seed = 1234 + me * 77 + level * 13;
   const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   const seen = [];
-  const delay = [18, 14, 11, 8, 6][Math.max(0, Math.min(4, level))];
-  const blockP = [0.3, 0.45, 0.6, 0.72, 0.82][Math.max(0, Math.min(4, level))];
+  level = Math.max(0, Math.min(5, level));
+  const delay = [18, 14, 11, 8, 6, 4][level];
+  const blockP = [0.3, 0.45, 0.6, 0.72, 0.82, 0.9][level];
   return function next(s) {
     seen.push(JSON.parse(JSON.stringify({ o: s.p[1 - me], f: s.p[me] })));
     if (seen.length > delay) seen.shift();
@@ -39,7 +42,7 @@ export function makeCpu(me, level = 1) {
     }
     if (o.st === S.AIR && dist < 70 && rnd() < 0.25 + level * 0.1) { plan = key(P.anti); return plan.shift(); }
     // Super when it will connect
-    if (f.meter >= RULES.meterMax && rnd() < 0.08 + level * 0.03 && (dist < 60 || ['efua', 'yaw', 'akua'].includes(id))) { plan = key('su'); return plan.shift(); }
+    if (f.meter >= RULES.meterMax && rnd() < 0.08 + level * 0.03 && (dist < 60 || ['efua', 'yaw', 'akua', 'kofi'].includes(id))) { plan = key('su'); return plan.shift(); }
     const r = rnd();
     const pw = P.power ? P.power(f, dist, s, me) : null;
     if (pw && r < 0.05 + level * 0.01) { plan = key(pw); return plan.shift(); }

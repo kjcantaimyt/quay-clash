@@ -74,6 +74,15 @@ function prop(id) {
   } else if (id === 'kwame') {
     // end grain of a hardwood plank
     R(1, 4, 14, 8, PAL.ink); R(2, 5, 12, 6, '#a0602c'); R(3, 6, 10, 4, '#c88444'); R(5, 7, 6, 2, '#a0602c'); R(7, 7, 2, 2, '#e0a860'); R(2, 5, 12, 1, '#e0a860');
+  } else if (id === 'esi') {
+    // a fistful of coins and the leather purse
+    R(3, 4, 10, 9, PAL.ink); R(4, 5, 8, 7, '#6e4426'); R(4, 5, 8, 2, '#9c6a3a'); R(7, 8, 2, 2, PAL.gold2);
+    for (const [x, y] of [[1, 1], [12, 1], [13, 12], [1, 13], [7, 0]]) { R(x, y, 2, 2, PAL.gold2); R(x, y, 1, 1, PAL.white); }
+  } else if (id === 'kofi') {
+    // brass storm lantern, lit
+    R(5, 0, 6, 2, '#b08a2a'); R(4, 2, 8, 2, '#6a4a12'); R(4, 4, 8, 8, PAL.ink); R(5, 5, 6, 6, '#fff0c0'); R(7, 6, 2, 4, PAL.white);
+    R(3, 12, 10, 2, '#b08a2a'); R(4, 14, 8, 1, '#6a4a12');
+    for (const [x, y] of [[1, 7], [14, 7], [2, 3], [13, 3]]) R(x, y, 1, 2, '#ffd27a');
   } else {
     // vine knot with leaves
     R(5, 5, 6, 6, PAL.grn2); R(6, 6, 4, 4, PAL.grn3); R(4, 7, 1, 2, PAL.ink); R(11, 7, 1, 2, PAL.ink);
@@ -152,7 +161,7 @@ export class Cutaway {
         const pr = prop(aid), grow = [1.5, 3, 5, 8, 10, 11, 12][hk], ps = 16 * grow;
         const ox = (st.hitN & 1 ? -1 : 1) * (40 - hk * 6), oy = 10 - hk * 3;
         c.save(); c.translate(Math.round(vx + ox + shake), Math.round(vy + 24 + oy));
-        if (aid === 'adjoa' || aid === 'yaw') c.rotate(frame * 0.4);
+        if (aid === 'adjoa' || aid === 'yaw' || aid === 'esi') c.rotate(frame * 0.4);
         c.drawImage(pr, Math.round(-ps / 2), Math.round(-ps / 2), Math.round(ps), Math.round(ps));
         c.restore();
         if (hk >= 2 && hk <= 4) this.burst(c, vx + ox * 0.4, vy + 24, hk, settings);

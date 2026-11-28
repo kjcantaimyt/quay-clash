@@ -6,9 +6,10 @@ import { PAL, ALT } from './palette.js';
 import { S, FD } from '../sim/sim.js';
 import { ATO, ADJOA } from './cast/ato_adjoa.js';
 import { EFUA, YAW, KWAME, AKUA } from './cast/newcast.js';
+import { ESI, KOFI } from './cast/harbour.js';
 
 const SZ = 128, OX = 64, OY = 110;
-const CAST = Object.fromEntries([ATO, ADJOA, EFUA, YAW, KWAME, AKUA].map((c) => [c.id, c]));
+const CAST = Object.fromEntries([ATO, ADJOA, EFUA, YAW, KWAME, AKUA, ESI, KOFI].map((c) => [c.id, c]));
 
 const LIGHT = {
   [PAL.red2]: PAL.red3, [PAL.red1]: PAL.red2, [PAL.char1]: PAL.char2, [PAL.char2]: PAL.grey, [PAL.skA2]: PAL.skA3, [PAL.skA1]: PAL.skA2,
@@ -17,6 +18,7 @@ const LIGHT = {
   [PAL.nav1]: PAL.nav2, [PAL.nav0]: PAL.nav1, [PAL.hv1]: PAL.hv2, [PAL.skC2]: PAL.skC3, [PAL.skC1]: PAL.skC2,
   [PAL.pur1]: PAL.pur2, [PAL.pur2]: PAL.pur3, [PAL.pur0]: PAL.pur1, [PAL.kh1]: PAL.kh2, [PAL.kh0]: PAL.kh1, [PAL.skD2]: PAL.skD3, [PAL.skD1]: PAL.skD2,
   [PAL.sgl1]: PAL.white, [PAL.wd1]: PAL.wd2, [PAL.wd2]: PAL.wd3, [PAL.wd0]: PAL.wd1,
+  [PAL.es1]: PAL.es2, [PAL.es2]: PAL.es3, [PAL.dn0]: PAL.dn1, [PAL.dn1]: PAL.dn2, [PAL.kf0]: PAL.kf1, [PAL.kf1]: PAL.kf2, [PAL.kf2]: PAL.kf3, [PAL.brs1]: PAL.brs2,
   [PAL.grn1]: PAL.grn2, [PAL.grn2]: PAL.grn3, [PAL.grn0]: PAL.grn1, [PAL.mag1]: PAL.mag2, [PAL.mag0]: PAL.mag1,
 };
 

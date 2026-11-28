@@ -51,6 +51,7 @@ export class Input {
   constructor() {
     this.cfg = load();
     this.down = new Set();
+    this.fresh = new Set(); this.releaseLater = new Set(); this.releaseNow = new Set(); // keys pressed since the last poll; taps shorter than a frame still count once
     this.pressedQueue = [];
     this.prevMenu = [0, 0, 0];
     this.menuEdges = [0, 0, 0];   // [P1, P2, unclaimed pads]
@@ -66,11 +67,11 @@ export class Input {
       if (this.capture && (this.capture.kind === 'key' || this.capture.kind === 'any')) { e.preventDefault(); const cb = this.capture.cb; this.capture = null; cb(e.code === 'Escape' ? { type: 'cancel' } : { type: 'key', code: e.code }); return; }
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Backspace', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.pressedQueue.push(e);
-      this.down.add(e.code);
+      this.down.add(e.code); this.fresh.add(e.code); this.releaseLater.delete(e.code); this.releaseNow.delete(e.code);
       for (let p = 0; p < 2; p++) if (this.cfg.slots[p].preset !== 'none' && Object.values(this.cfg.slots[p].keys).some((ks) => ks.includes(e.code))) this.lastDevice[p] = 'kb';
     });
-    addEventListener('keyup', (e) => this.down.delete(e.code));
-    addEventListener('blur', () => this.down.clear());
+    addEventListener('keyup', (e) => { if (this.fresh.has(e.code)) this.releaseLater.add(e.code); else this.down.delete(e.code); });
+    addEventListener('blur', () => { this.down.clear(); this.fresh.clear(); this.releaseLater.clear(); this.releaseNow.clear(); });
   }
   on(evt, fn) { this.listeners[evt].push(fn); }
   emit(evt, a) { for (const f of this.listeners[evt]) f(a); }
@@ -145,6 +146,8 @@ export class Input {
 
   // Once per frame: controllers, claims, menu edges (with key repeat).
   poll() {
+    for (const k of this.releaseNow) this.down.delete(k);
+    this.releaseNow.clear();
     const { pads, used } = this.resolvePads();
     // capture for remapping (pad)
     if (this.capture && (this.capture.kind === 'pad' || this.capture.kind === 'any')) {
@@ -191,6 +194,8 @@ export class Input {
       }
       this.menuEdges[p] = edge; this.prevMenu[p] = cur;
     }
+    // a tap released before this poll stays down for this frame (menus and gameplay see it once), then releases next poll
+    this.releaseNow = new Set(this.releaseLater); this.releaseLater.clear(); this.fresh.clear();
   }
   // Menu helpers: p = 0/1 for a player, -1 for anyone (includes unclaimed pads)
   menu(p = -1) {

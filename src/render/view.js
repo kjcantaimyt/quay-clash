@@ -15,7 +15,7 @@ import { VoiceDirector } from '../audio/voicecue.js';
 import { Cutaway, cutawayState } from './cutaway.js';
 
 const px = (v) => v / SUB;
-const SUPER_COL = ['#ff6a52', '#7aeed0', '#7ae8ff', '#e090ff', '#e8b060', '#8af060'];
+const SUPER_COL = ['#ff6a52', '#7aeed0', '#7ae8ff', '#e090ff', '#e8b060', '#8af060', '#7ac8ff', '#ffd27a'];
 
 export class FX {
   constructor(settings) {
@@ -367,6 +367,40 @@ export class View {
         case 'pepper': { c.fillStyle = PAL.ink; c.fillRect(x - 4, y - 9, 8, 8); c.fillStyle = PAL.fxR; c.fillRect(x - 3, y - 8, 6, 6); c.fillStyle = PAL.grn2; c.fillRect(x - 1, y - 10, 2, 2); break; }
         case 'vinewave': {
           for (let k = 0; k < 6; k++) { const xx = x - face * k * 5, h = 40 - k * 5 + ((t + k) % 3); c.fillStyle = PAL.ink; c.fillRect(xx - 2, y - h, 5, h); c.fillStyle = k % 2 ? PAL.grn2 : PAL.grn1; c.fillRect(xx - 1, y - h, 3, h); c.fillStyle = PAL.mag2; c.fillRect(xx, y - h, 2, 2); }
+          break;
+        }
+        case 'purse': { // Esi's coin purse, tumbling, with a coin trail
+          const spin = (t >> 2) & 1;
+          c.fillStyle = PAL.ink; c.fillRect(x - 5, y - 10, 10, 10);
+          c.fillStyle = PAL.wd1; c.fillRect(x - 4, y - 9, 8, 8); c.fillStyle = PAL.wd2; c.fillRect(x - 4, y - 9, 8, 2);
+          c.fillStyle = PAL.gold2; c.fillRect(spin ? x - 1 : x, y - 6, 2, 2);
+          for (let k = 1; k < 4; k++) { c.fillStyle = k % 2 ? PAL.gold2 : PAL.sgl1; c.fillRect(x - face * k * 5, y - 5 + ((t + k * 3) % 5) - 2, 2, 2); }
+          break;
+        }
+        case 'beam': { // Kofi's Lamp Sweep: a band of lamplight at head height, fading behind
+          const w = px(projDef(p).w);
+          for (let k = 0; k < 4; k++) {
+            c.globalAlpha = 1 - k * 0.22; c.fillStyle = k === 0 ? PAL.lampHi : k === 1 ? PAL.lamp : PAL.lampLo;
+            c.fillRect(Math.round(x - face * (k * w / 4) - w / 8), y - 10 + k, Math.round(w / 4), 10 - k * 2);
+          }
+          c.globalAlpha = 1; c.fillStyle = PAL.white; c.fillRect(x + face * (w / 8) - 1, y - 7, 2, 4);
+          if (t & 2) { c.fillStyle = PAL.lampHi; c.fillRect(x + face * (w / 8 + 2), y - 6, 2, 2); }
+          break;
+        }
+        case 'flare': { // Distress Flare: red star with a smoke trail
+          c.fillStyle = PAL.dgrey; for (let k = 1; k < 5; k++) c.fillRect(x - face * k * 3, y + k * 3 - 4, 2, 2);
+          c.fillStyle = PAL.ink; c.fillRect(x - 4, y - 10, 8, 8);
+          c.fillStyle = (t & 2) ? PAL.fxR : PAL.fxO; c.fillRect(x - 3, y - 9, 6, 6); c.fillStyle = PAL.white; c.fillRect(x - 1, y - 7, 2, 2);
+          break;
+        }
+        case 'lighthouse': { // Super: the whole lighthouse beam sweeps across
+          const pd = projDef(p), w = px(pd.w), h = px(pd.h);
+          for (let k = 0; k < 6; k++) {
+            c.globalAlpha = 0.85 - k * 0.12; c.fillStyle = k < 2 ? PAL.lampHi : k < 4 ? PAL.lamp : PAL.lampLo;
+            const xx = x - face * k * 8, hh = h - k * 4;
+            c.fillRect(Math.round(xx - w / 4), Math.round(y - hh - (h - hh) / 2), Math.round(w / 2), hh);
+          }
+          c.globalAlpha = 1; c.fillStyle = PAL.white; c.fillRect(x - 1, y - h + 4, 3, h - 8);
           break;
         }
         case 'column': {

@@ -21,6 +21,19 @@ Port Nsuo, Old Quay, Lantern Quay, Seabreak Boxing Club, Nsuo Express, every cha
 
 - **Ato Quaye.** *Ato* is an Akan day name (Saturday-born male, common in coastal Fante usage). *Quaye* is a surname common among Ga families in Accra's coastal districts. The combination was checked against prominent public figures in the sources above, and no specific real person is intended.
 - **Adjoa Mensah.** *Adjoa* is the Akan day name for a Monday-born female. *Mensah* is a common Ghanaian surname. Again, no real person is intended.
+- **Esi Boateng.** *Esi* is the Akan day name for a Sunday-born female. *Boateng* is a common Akan surname. Her job, the trotro "mate", is the conductor who rides the sliding door, calls out stops and collects fares on Ghana's shared minibuses. Her trotro's slogan, "God Never Sleeps", is written for the game in the style of real vehicle slogans and doesn't copy any specific vehicle. No real person is intended.
+- **Kofi Ansah.** *Kofi* is the Akan day name for a Friday-born male. *Ansah* is a common Fante surname. He keeps the game's fictional Old Quay lighthouse, which is inspired by the red-and-white Jamestown lighthouse listed above. No real keeper or other person is intended.
+
+## Music styles
+
+The soundtrack is original and synthesized. It borrows *styles*, not recordings or melodies:
+- **Highlife and palm-wine guitar** (Ghana): two-finger picking, interlocking guitar lines, melody doubled in thirds.
+- **Afrobeat / afrobeats**: horn stabs, busy shekere and drum patterns.
+- **Kpanlogo** (Ga, Accra): fast street drumming with bell and conga.
+- **Ewe 12/8 bell ensembles** (e.g. agbadza): the standard bell pattern over shaker and supporting drums.
+- **Gyil / balafon**: a wooden xylophone voice for the lagoon theme.
+- **Talking drum** (dondo/dundun): pitch-bending answer phrases.
+None of these tracks quotes an existing song.
 
 ## Things deliberately avoided
 

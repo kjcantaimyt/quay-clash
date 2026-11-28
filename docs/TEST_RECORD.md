@@ -44,3 +44,20 @@ Controller-only flow: launch → A claims P1 → menu → pad 2 A claims P2 and 
 - **Browser:** a scripted match for each of the six fighters triggered a Super and captured frames. Every fighter produced the swing, the front shot with the strike prop and the reverse shot with the defender's hurt face. Timeline for Ato's Super: swing 1–6, front 7–26, swing 27–32, reverse 33–51, swing back 52–57, launch in side view at 64.
 - **Automated:** all Node suites PASS.
 - **Not checked:** real-time feel at 60 fps on a phone; the frames were stepped and captured, not watched live.
+
+# v1.3.0: two new fighters, difficulty, West African soundtrack (tested 2026-11-28)
+- **New fighters:** Esi "Fare" Boateng (index 6) and Kofi "Beacon" Ansah (index 7), each with move data, sprites, a portrait, a Super cutaway prop, story, rivalry lines with everyone, an ending, a CPU kit, 4 trials and placeholder TTS voices. The online protocol is bumped to 6 because the roster changed.
+- **Sim:** new `phase: [from, to]` move field turns off push collision so Esi's Next Stop runs through the opponent. Probe results:
+  - Next Stop crosses over and hits from gaps of 24, 40 and 60 px, and whiffs from 80 px.
+  - Change Purse hits a crouch-guarding opponent (it's an overhead).
+  - Lamp Sweep hits standing opponents and misses crouching ones.
+  - Keeper's Lantern beats crouch guard.
+  - Distress Flare hits a jumper.
+- **Difficulty:** Easy / Normal / Hard / Master maps to CPU levels 0–5 (level 5 is new: 4-frame reaction, 90% guard). In head-to-head CPU matches, level 5 beat level 0 12/12 times, level 4 beat level 1 12/12, and level 5 beat level 4 9/12. In the browser, the Arcade screen cycles difficulty with Left/Right, and Master starts the first fight at level 5. The VS screen shows the difficulty.
+- **Input fix:** a key tap shorter than one frame used to be missed by menus. Taps now stay down for one poll.
+- **Music:** the sequencer gained 12/8 support, swing, and new voices: a double bell, shekere, a djembe with bass/tone/slap, a talking drum, highlife guitar picks with automatic harmony in thirds, afrobeat horns and a gyil. In the browser, all 12 tracks played and scheduled notes with no console errors. **They haven't been judged by ear.**
+- **Browser:**
+  - The title screen shows 8 portraits with staggered names.
+  - The select grid is 4×2 with no overlap.
+  - Esi vs Kofi plays with intro voice lines and subtitles.
+  - Every sprite frame for both fighters bakes cleanly (`tools/sheet.html?id=esi` / `?id=kofi`).

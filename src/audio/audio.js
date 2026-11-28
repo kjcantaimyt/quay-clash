@@ -120,6 +120,9 @@ export const sfx = {
   tech() { tone({ wave: pulse12, f0: 1400, dur: 0.05, vol: 0.18 }); tone({ wave: pulse12, f0: 1800, t: 0.05, dur: 0.08, vol: 0.18 }); },
   proj(k) {
     if (k === 'pulse') { tone({ type: 'sine', f0: 140, f1: 80, dur: 0.3, vol: 0.4 }); tone({ wave: pulse50, f0: 280, f1: 160, dur: 0.2, vol: 0.08 }); }
+    else if (k === 'beam' || k === 'lighthouse') { tone({ type: 'triangle', f0: 880, f1: 1320, dur: 0.25, vol: 0.12 }); tone({ wave: pulse12, f0: 1760, dur: 0.08, vol: 0.05 }); }
+    else if (k === 'flare') { noise({ dur: 0.25, vol: 0.18, hp: 2500, sweep: 0.5 }); tone({ wave: pulse25, f0: 400, f1: 1400, dur: 0.2, vol: 0.08 }); }
+    else if (k === 'purse') { for (let i = 0; i < 3; i++) tone({ wave: pulse12, f0: 2200 + i * 300, t: i * 0.04, dur: 0.03, vol: 0.08 }); }
     else if (k === 'pepper') { tone({ wave: pulse25, f0: 700, f1: 1200, dur: 0.12, vol: 0.12 }); }
     else { tone({ wave: pulse12, f0: 500, f1: 900, dur: 0.1, vol: 0.12 }); noise({ dur: 0.08, vol: 0.08, hp: 1500 }); }
   },
@@ -161,13 +164,17 @@ export const sfx = {
 const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 const parseNote = (s) => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return m ? NOTE[m[1]] + (Number(m[2]) + 1) * 12 : null; };
 function compile(tr) {
+  const steps = tr.steps || 16;
   const mel = (tr.melody || []).map((bar) => {
     const toks = bar.trim().split(/\s+/), out = [];
     toks.forEach((tk, i) => { const n = parseNote(tk); if (n !== null) { let len = 1; while (toks[i + len] === '-') len++; out.push([i, n, len]); } });
     return out;
   });
-  const pat = (s) => (s || '................').split('').map((c) => (c === 'x' ? 2 : c === 'o' ? 1 : 0));
-  return { ...tr, mel, kick: pat(tr.kick), snare: pat(tr.snare), hat: pat(tr.hat), bell: pat(tr.bell), conga: pat(tr.conga), arpP: pat(tr.arp), stab: pat(tr.stab) };
+  const blank = '.'.repeat(steps);
+  const pat = (s) => (s || blank).split('').map((c) => (c === 'x' ? 2 : c === 'o' ? 1 : 0));
+  const raw = (s) => (s || blank).split('');
+  return { ...tr, steps, mel, kick: pat(tr.kick), snare: pat(tr.snare), hat: pat(tr.hat), bell: pat(tr.bell), conga: pat(tr.conga), arpP: pat(tr.arp), stab: pat(tr.stab),
+    gong: raw(tr.gong), shaker: pat(tr.shaker), drum: raw(tr.drum), talk: raw(tr.talk), guitar: raw(tr.guitar), horn: pat(tr.horn) };
 }
 const COMPILED = Object.fromEntries(Object.entries(TRACKS).map(([k, v]) => [k, compile(v)]));
 let seq = null; // { id, tr, gain, step, next }
@@ -175,6 +182,7 @@ let layers = { final: false };
 let schedTimer = null;
 const pending = { track: null, amb: null };
 export function currentTrack() { return seq ? seq.id : null; }
+export function trackInfo(id) { const t = TRACKS[id || (seq && seq.id)]; return t ? { title: t.title, style: t.style || '' } : null; }
 export function setLayer(name, on) { layers[name] = on; }
 export function playTrack(id) {
   pending.track = id;
@@ -189,35 +197,101 @@ export function playTrack(id) {
   if (!schedTimer) schedTimer = setInterval(schedule, 30);
 }
 export function stopMusic() { if (seq && ctx) { const g = seq.gain; g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3); setTimeout(() => g.disconnect(), 500); } seq = null; pending.track = null; }
+
+// ── West African percussion & guitar voices (all synthesised) ──────────────
+// gankogui-style double bell: 'x' high bell, 'o' low bell (metallic: square + inharmonic partial)
+function gongHit(at, hi, bus) {
+  const f = hi ? 1040 : 760;
+  tone({ type: 'square', f0: f, at, dur: 0.11, vol: 0.022, bus });
+  tone({ type: 'sine', f0: f * 2.76, at, dur: 0.07, vol: 0.02, bus });
+  tone({ type: 'sine', f0: f * 0.5, at, dur: 0.14, vol: 0.02, bus });
+}
+// shekere / axatse: beaded gourd shaker
+function shake(at, acc, bus) { noise({ at, dur: acc ? 0.07 : 0.04, vol: acc ? 0.05 : 0.025, bp: 5600, q: 0.9, bus }); }
+// djembe / kpanlogo drum: b = bass, t = open tone, s = slap
+function drumHit(at, k, bus) {
+  if (k === 'b') { tone({ type: 'sine', f0: 105, f1: 62, at, dur: 0.2, vol: 0.32, bus }); noise({ at, dur: 0.03, vol: 0.04, lp: 900, bus }); }
+  else if (k === 't') { tone({ type: 'sine', f0: 300, f1: 235, at, dur: 0.11, vol: 0.15, bus }); noise({ at, dur: 0.025, vol: 0.04, bp: 1400, q: 1, bus }); }
+  else if (k === 's') { noise({ at, dur: 0.06, vol: 0.12, bp: 2600, q: 1.4, bus }); tone({ type: 'triangle', f0: 520, f1: 380, at, dur: 0.05, vol: 0.06, bus }); }
+}
+// talking drum (dondo / dundun): pitch glides — u rise, d fall, U big rise, x flat
+function talkHit(at, k, spb, bus) {
+  const g = { u: [150, 240], d: [240, 140], U: [120, 300], x: [180, 180] }[k];
+  if (!g) return;
+  tone({ type: 'triangle', f0: g[0], f1: g[1], at, dur: Math.max(0.12, spb * 1.6), vol: 0.2, bus, attack: 0.004 });
+  tone({ type: 'sine', f0: g[0] * 2, f1: g[1] * 2, at, dur: 0.06, vol: 0.04, bus });
+}
+// palm-wine / highlife guitar pluck: bright attack, quick decay
+function pluck(at, midi, dur, vol, bus) {
+  tone({ type: 'triangle', f0: mtof(midi), at, dur, vol, bus, attack: 0.002 });
+  tone({ wave: pulse12, f0: mtof(midi), at, dur: Math.min(dur, 0.09), vol: vol * 0.45, bus, attack: 0.002 });
+}
+// balafon / gyil: wooden bar with a buzz
+function gyil(at, midi, bus) {
+  tone({ type: 'triangle', f0: mtof(midi), at, dur: 0.2, vol: 0.085, bus, attack: 0.002 });
+  tone({ type: 'sine', f0: mtof(midi + 12), at, dur: 0.08, vol: 0.03, bus });
+  noise({ at, dur: 0.03, vol: 0.015, bp: mtof(midi) * 3, q: 4, bus });
+}
+// highlife harmony: the closest chord tone at least a minor third below the melody note
+function harmonyBelow(n, ch) {
+  let best = null;
+  for (let o = -24; o <= 24; o += 12) for (const c of ch) { const m = c + o; if (m <= n - 3 && m >= n - 9 && (best === null || m > best)) best = m; }
+  return best;
+}
+const GUITAR_DEG = { 1: 0, 3: 1, 5: 2 };
+
 function schedule() {
   if (!ctx || !seq) return;
   const { tr, gain: bus } = seq;
-  const spb = 60 / tr.bpm / 4;
+  const N = tr.steps;
+  const spb = 60 / tr.bpm / (N / 4); // 16 steps = 16th notes; 12 steps = 12/8 eighths (bpm counts dotted quarters)
   while (seq.next < ctx.currentTime + 0.2) {
-    const at = seq.next, step = seq.step;
-    const bar = (step >> 4) % tr.prog.length, st = step & 15;
+    const step = seq.step, barN = Math.floor(step / N), st = step % N;
+    // optional swing on off-steps (16-step tracks only)
+    const at = seq.next + (tr.swing && N === 16 && st % 2 ? spb * tr.swing : 0);
+    const bar = barN % tr.prog.length;
     const ch = CHORDS[tr.prog[bar]] || CHORDS.C;
     const root = ch[0] + (tr.oct || 0);
-    // bass: punchy root/fifth/octave line
+    // bass
     const bn = tr.bass[st];
     if (bn !== null && bn !== undefined) tone({ type: 'triangle', f0: mtof(root - 12 + bn), at, dur: spb * (tr.bassLen || 1.8), vol: 0.32, bus });
-    if (tr.arpP[st]) { const n = ch[(st + (step >> 4)) % 3] + 12 + (tr.oct || 0); tone({ wave: tr.arpWave === 'p25' ? pulse25 : pulse12, f0: mtof(n), at, dur: spb * 1.4, vol: 0.075, bus }); }
+    // arpeggio voice: pulse, or a balafon/gyil when arpWave is 'gyil'
+    if (tr.arpP[st]) {
+      const n = ch[(st + barN) % 3] + 12 + (tr.oct || 0);
+      if (tr.arpWave === 'gyil') gyil(at, n + 12, bus);
+      else tone({ wave: tr.arpWave === 'p25' ? pulse25 : pulse12, f0: mtof(n), at, dur: spb * 1.4, vol: 0.075, bus });
+    }
+    // highlife second guitar: digits pick chord tones (1, 3, 5, 8 = octave)
+    const gd = tr.guitar[st];
+    if (gd && gd !== '.') { const n = gd === '8' ? ch[0] + 12 : ch[GUITAR_DEG[gd] ?? 0]; pluck(at, n + 24 + (tr.oct || 0), spb * 1.3, 0.05, bus); }
     if (tr.stab[st]) ch.forEach((n) => tone({ wave: pulse25, f0: mtof(n + 12 + (tr.oct || 0)), at, dur: spb * 0.9, vol: 0.035, bus }));
+    // afrobeat horn section: short brassy chord stabs
+    if (tr.horn[st]) ch.forEach((n, i) => tone({ type: 'sawtooth', f0: mtof(n + 12 + (tr.oct || 0)), at, dur: spb * (tr.horn[st] === 2 ? 1.8 : 1.0), vol: 0.022 - i * 0.003, bus, attack: 0.018 }));
     if (tr.kick[st]) { tone({ type: 'sine', f0: 150, f1: 45, at, dur: 0.12, vol: tr.kick[st] === 2 ? 0.55 : 0.35, bus }); }
     if (tr.snare[st]) noise({ at, dur: 0.09, vol: tr.snare[st] === 2 ? 0.16 : 0.08, hp: 900, lp: 7000, bus });
     if (tr.hat[st]) noise({ at, dur: 0.025, vol: tr.hat[st] === 2 ? 0.06 : 0.03, hp: 7000, bus });
     if (tr.bell[st]) tone({ type: 'triangle', f0: mtof(st % 4 === 0 ? 91 : 88), at, dur: 0.05, vol: 0.05, bus });
     if (tr.conga[st]) tone({ type: 'sine', f0: tr.conga[st] === 2 ? 220 : 330, f1: 160, at, dur: 0.08, vol: 0.16, bus });
-    // final-round layer: extra syncopated drums (djembe-style slaps + low tom)
+    const gg = tr.gong[st]; if (gg === 'x' || gg === 'o') gongHit(at, gg === 'x', bus);
+    if (tr.shaker[st]) shake(at, tr.shaker[st] === 2, bus);
+    const dk = tr.drum[st]; if (dk && dk !== '.') drumHit(at, dk, bus);
+    // talking drum phrases can be limited to every Nth bar (talkEvery) so they answer the melody
+    const tk = tr.talk[st]; if (tk && tk !== '.' && (!tr.talkEvery || barN % tr.talkEvery === tr.talkEvery - 1)) talkHit(at, tk, spb, bus);
+    // final-round layer: extra djembe slaps, a low tom and fast shaker
     if (layers.final) {
-      if ([0, 3, 6, 10, 12, 14].includes(st)) noise({ at, dur: 0.05, vol: 0.08, bp: 1800, q: 1.2, bus });
-      if (st === 7 || st === 15) tone({ type: 'sine', f0: 110, f1: 70, at, dur: 0.14, vol: 0.3, bus });
+      const slaps = N === 12 ? [0, 3, 5, 7, 9, 11] : [0, 3, 6, 10, 12, 14], toms = N === 12 ? [5, 11] : [7, 15];
+      if (slaps.includes(st)) noise({ at, dur: 0.05, vol: 0.08, bp: 1800, q: 1.2, bus });
+      if (toms.includes(st)) tone({ type: 'sine', f0: 110, f1: 70, at, dur: 0.14, vol: 0.3, bus });
       if (st % 2 === 1) noise({ at, dur: 0.02, vol: 0.035, hp: 8000, bus });
     }
     const mbars = tr.mel.length;
     if (mbars) {
-      const mb = (step >> 4) % mbars;
-      for (const [s, n, len] of tr.mel[mb]) if (s === st) tone({ wave: tr.leadWave === 'p12' ? pulse12 : pulse25, f0: mtof(n), at, dur: spb * len * 0.92, vol: 0.075, bus, attack: 0.008 });
+      const mb = barN % mbars;
+      for (const [s, n, len] of tr.mel[mb]) if (s === st) {
+        if (tr.leadWave === 'pluck') pluck(at, n, spb * len * 0.95, 0.085, bus);
+        else tone({ wave: tr.leadWave === 'p12' ? pulse12 : pulse25, f0: mtof(n), at, dur: spb * len * 0.92, vol: 0.075, bus, attack: 0.008 });
+        if (tr.harm) { const h = harmonyBelow(n, ch); if (h !== null) pluck(at, h, spb * len * 0.9, 0.045, bus); }
+      }
     }
     seq.next += spb; seq.step++;
   }

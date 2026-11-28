@@ -1,6 +1,6 @@
 # QUAY CLASH
 
-An original 8-bit-style 2D fighting game set in **Port Nsuo**, a fictional Atlantic port city in present-day West Africa. Six working people from the same waterfront settle their arguments in the street, the market, the boatyard and on the rooftops.
+An original 8-bit-style 2D fighting game set in **Port Nsuo**, a fictional Atlantic port city in present-day West Africa. Eight working people from the same waterfront settle their arguments in the street, the market, the boatyard and on the rooftops.
 
 It runs in any modern browser, needs no install, and plays with keyboard, controller or touch. It includes rollback netcode for online matches.
 
@@ -16,18 +16,22 @@ It runs in any modern browser, needs no install, and plays with keyboard, contro
 | **Nana Yaw "Big Signal" Darko** (45) | Host of a late-night call-in show on Nsuo FM 98.3 | Midrange pulses | **Sound Pulse:** rolls along the floor (jump it) | On Air |
 | **Kwame "Keel" Tetteh** (63) | Canoe builder | Heavy grappler | **Plank Barrier:** absorbs hits while he walks in | Launch Day (grab) |
 | **Akua "Green Thumb" Sarpong** (67) | Rooftop gardener above the market | Traps and planning | **Vine Trap:** seeds a snare where you must walk | Harvest Season |
+| **Esi "Fare" Boateng** (29) | Trotro mate (minibus conductor) | Rushdown and cross-ups | **Next Stop:** sprints straight through you and elbows you from behind | Full Load |
+| **Kofi "Beacon" Ansah** (58) | Keeper of the Old Quay lighthouse | Zoning and overheads | **Lamp Sweep:** a head-height beam that you have to crouch under | Lighthouse |
 
 Every fighter has two more specials, a follow-up (press Special again mid-move), and a cinematic Super: when it connects, the camera swings to a front shot and then over the shoulder. They all have rivalries with each other, and each has an Arcade ending.
 
 ## What's in the game
 
-- **Modes:** Arcade (5 fights and an ending), Survival (endless one-round fights; your health carries over), Versus local, Versus CPU (5 difficulty levels), Online, Training (dummy settings, hitboxes, frame data, input display), Combo Trials (24 trials) and a Tutorial.
+- **Difficulty:** Easy, Normal, Hard or Master for Arcade, Survival and Versus CPU. Pick it with Left/Right on the Arcade or Survival screen, or under Settings → CPU DIFFICULTY.
+- **Modes:** Arcade (5 fights and an ending), Survival (endless one-round fights; your health carries over), Versus local, Versus CPU (5 difficulty levels), Online, Training (dummy settings, hitboxes, frame data, input display), Combo Trials (32 trials) and a Tutorial.
 - **Rule sets** for Versus and Online: Classic, Super Rush (infinite meter), Sudden Death (one round, 40% health), First to 3.
 - **10 arenas,** each with its own music and ambience: Lantern Quay, Salt Lane Market, Auntie Akua's Roof, Nsuo FM Courtyard, Tetteh Boatyard, Berth 9 Cranes, Old Quay Lorry Park, Nsuo Lagoon Stilts, Sandlot Pitch and Suya Smoke Row. There's a stage select with a Random option; online, both players agree on the arena.
 - **Cinematic camera:** Super cutaways, push-ins on specials and KO zooms. Settings → CINEMATIC CAMERA (Full / Supers only / Off).
 - **Controllers:** press A on any controller to join. Rebind everything, set a stick dead zone, and see conflicts flagged. A controller that disconnects and reconnects returns to its own slot.
 - **Phones:** an installable web app (PWA) with touch controls. It works offline after the first load.
-- **Sound:** original chiptune music for every screen and arena, with a final-round layer and separate volume sliders for music, effects and voice. Voice lines have subtitles.
+- **Music:** an original soundtrack in West African styles: highlife and palm-wine guitar, afrobeat horns, kpanlogo, Ewe 12/8 bell ensembles and the gyil xylophone. It's played by synthesized bells, shekere, djembe and talking drum, with no recordings. Every arena has its own track.
+- **Sound:** music for every screen and arena, with a final-round layer and separate volume sliders for music, effects and voice. Voice lines have subtitles.
 - **Online:** rollback netcode at a fixed 60 Hz, with rooms, ready-up, rematch, reconnect and desync checks.
 
 ## Running it

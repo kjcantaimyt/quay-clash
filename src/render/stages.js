@@ -15,9 +15,9 @@ export const STAGES = [
   { id: 'boat', name: 'TETTEH BOATYARD', sub: 'CANOE-BUILDING BEACH · MORNING', music: 'boat', amb: 'boat', home: 'kwame' },
   { id: 'crane', name: 'BERTH 9 CRANES', sub: 'CONTAINER TERMINAL · NIGHT SHIFT', music: 'crane', amb: 'crane', home: 'efua' },
   { id: 'station', name: 'OLD QUAY LORRY PARK', sub: 'TROTRO STATION · MIDDAY', music: 'station', amb: 'station', home: 'adjoa' },
-  { id: 'lagoon', name: 'NSUO LAGOON STILTS', sub: 'STILT VILLAGE · MISTY DAWN', music: 'lagoon', amb: 'lagoon', home: null },
+  { id: 'lagoon', name: 'NSUO LAGOON STILTS', sub: 'STILT VILLAGE · MISTY DAWN', music: 'lagoon', amb: 'lagoon', home: 'kofi' },
   { id: 'pitch', name: 'SANDLOT PITCH', sub: 'COMMUNITY FOOTBALL PITCH · SUNSET', music: 'pitch', amb: 'pitch', home: null },
-  { id: 'grill', name: 'SUYA SMOKE ROW', sub: 'NIGHT GRILL STREET · LATE', music: 'grill', amb: 'grill', home: null },
+  { id: 'grill', name: 'SUYA SMOKE ROW', sub: 'NIGHT GRILL STREET · LATE', music: 'grill', amb: 'grill', home: 'esi' },
 ];
 
 const W = LAYERS.map((l) => l.w); // far, mid, near, floor widths

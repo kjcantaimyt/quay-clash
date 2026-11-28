@@ -32,6 +32,10 @@ export const PAL = {
   sgl0: '#9aa4b4', sgl1: '#d4dce4', strp: '#2a5aa0', wd0: '#3e2616', wd1: '#6e4426', wd2: '#9c6a3a', wd3: '#c8945a',
   // Akua — garden greens & magenta
   grn0: '#1a4220', grn1: '#2a7030', grn2: '#52ae44', grn3: '#a2e872', mag0: '#6a1440', mag1: '#b82a74', mag2: '#f05aa4', soil: '#5a3a24',
+  // Esi — sky-blue jersey, denim, red cap
+  es0: '#123060', es1: '#2058a8', es2: '#4a9ae8', es3: '#a4d4ff', dn0: '#1a2440', dn1: '#2c3e62', dn2: '#46608c',
+  // Kofi — maroon knit, navy watch cap, brass lantern
+  kf0: '#3a1020', kf1: '#6e2034', kf2: '#a23a4c', kf3: '#e8786a', brs0: '#6a4a12', brs1: '#b08a2a', brs2: '#f0cc5a',
   // mirror-match alternates (P2 when both pick the same fighter)
   altA0: '#14244e', altA1: '#22408c', altA2: '#3a6ad0', altA3: '#86aef8',
   altB0: '#4a2a06', altB1: '#8a5010', altB2: '#d08a20', altB3: '#ffd080',
@@ -49,4 +53,6 @@ export const ALT = {
   yaw: { [PAL.pur0]: PAL.red0, [PAL.pur1]: PAL.red1, [PAL.pur2]: PAL.red2, [PAL.pur3]: PAL.red3, [PAL.lim1]: PAL.gold1, [PAL.lim2]: PAL.gold2 },
   kwame: { [PAL.strp]: PAL.red1, [PAL.wd1]: PAL.char1, [PAL.wd0]: PAL.char0 },
   akua: { [PAL.grn1]: PAL.pur1, [PAL.grn2]: PAL.pur2, [PAL.grn0]: PAL.pur0, [PAL.grn3]: PAL.pur3, [PAL.mag1]: PAL.teal1, [PAL.mag2]: PAL.teal2 },
+  esi: { [PAL.es0]: PAL.grn0, [PAL.es1]: PAL.grn1, [PAL.es2]: PAL.grn2, [PAL.es3]: PAL.grn3, [PAL.red1]: PAL.char1, [PAL.red2]: PAL.char2 },
+  kofi: { [PAL.kf0]: PAL.nav0, [PAL.kf1]: PAL.nav1, [PAL.kf2]: PAL.nav2, [PAL.kf3]: PAL.elec },
 };

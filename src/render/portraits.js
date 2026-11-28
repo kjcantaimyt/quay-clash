@@ -150,7 +150,41 @@ function akua(b, ex) {
   mouth(b, ex, 16, 20, 5, PAL.skB0);
   b.put(9, 26, PAL.grn2); b.put(10, 25, PAL.grn3); b.put(10, 27, PAL.mag2);
 }
-const DRAWERS = { ato, adjoa, efua, yaw, kwame, akua };
+function esi(b, ex) {
+  // sky-blue jersey with a white band, strap of the money pouch
+  b.poly([[3, 32], [29, 32], [26, 24], [6, 24]].map(([x, y]) => [x, -y]), PAL.es2);
+  b.rect(5, 27, 22, 2, PAL.white); b.rect(8, 24, 2, 8, PAL.ink2);
+  b.rect(14, 19, 6, 6, PAL.skC1);
+  b.ellipse(16.5, 14, 7, 8, PAL.skC2); b.ellipse(14, 13, 2.5, 3.5, PAL.skC3);
+  b.rect(8, 9, 3, 8, PAL.ink2); b.rect(7, 15, 2, 5, PAL.ink2); // hair under the cap, short braid
+  // red cap, brim to the right
+  b.ellipse(16, 7, 9, 4.5, PAL.red2); b.rect(8, 7, 17, 3, PAL.red2); b.rect(21, 8, 8, 2, PAL.red1); b.rect(15, 3, 2, 2, PAL.red1);
+  eyes(b, ex, 14, 20, 12);
+  b.rect(23, 14, 2, 3, PAL.skC1);
+  mouth(b, ex, 16, 19, 5, PAL.skC0);
+  if (ex === 'win') for (const [x, y] of [[4, 21], [27, 20], [5, 17]]) { b.put(x, y, PAL.gold2); b.put(x + 1, y, PAL.sgl1); }
+}
+function kofi(b, ex) {
+  // maroon cable-knit jumper
+  b.poly([[1, 32], [31, 32], [28, 23], [4, 23]].map(([x, y]) => [x, -y]), PAL.kf1);
+  for (let x = 6; x < 28; x += 4) b.rect(x, 25, 1, 7, PAL.kf2);
+  b.rect(10, 23, 13, 2, PAL.kf2);
+  b.rect(13, 19, 7, 5, PAL.skD1);
+  b.ellipse(16.5, 13, 7.5, 8, PAL.skD2); b.ellipse(13.5, 12, 2.5, 3.5, PAL.skD3);
+  b.rect(8, 10, 2, 6, PAL.grey); // grey sideburn
+  // navy watch cap with a folded band
+  b.ellipse(16.5, 5, 9, 4.5, PAL.nav1); b.rect(8, 6, 18, 3, PAL.nav0); b.rect(9, 7, 16, 1, PAL.nav2);
+  // white beard
+  b.ellipse(17.5, 19, 6.5, 3.8, PAL.bone); b.rect(11, 15, 2, 4, PAL.bone); b.rect(23, 15, 2, 4, PAL.bone);
+  eyes(b, ex, 14, 20, 11);
+  b.rect(13, 10, 4, 1, PAL.grey); b.rect(20, 10, 4, 1, PAL.grey); // brows
+  b.rect(23, 13, 2, 3, PAL.skD1);
+  if (ex === 'win') { b.rect(16, 18, 6, 2, PAL.ink); b.rect(17, 18, 4, 1, PAL.white); }
+  else if (ex === 'hurt') b.rect(17, 18, 4, 2, PAL.ink);
+  else b.rect(16, 18, 6, 1, PAL.skD0);
+  if (ex === 'win') { b.rect(2, 14, 4, 6, PAL.brs1); b.rect(3, 15, 2, 4, PAL.lampHi); b.rect(3, 12, 2, 2, PAL.brs0); }
+}
+const DRAWERS = { ato, adjoa, efua, yaw, kwame, akua, esi, kofi };
 
 export function portraitCanvas(id, ex = 'normal', alt = false) {
   const k = id + ex + (alt ? 'alt' : '');

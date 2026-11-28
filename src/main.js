@@ -20,7 +20,7 @@ import { G, Menu, panel, backdrop, title, wrap, menuInput, drawGlyph, drawBindin
 
 // ── settings ────────────────────────────────────────────────────────────────
 const SETTINGS_KEY = 'qc.settings.v2';
-const settings = Object.assign({ rules: 'classic', camera: 'full', reducedFlash: false, shake: true, music: 0.6, musicMute: false, sfx: 0.8, voice: 0.9, subtitles: true, delay: 2, debug: false,
+const settings = Object.assign({ difficulty: 'normal', rules: 'classic', camera: 'full', reducedFlash: false, shake: true, music: 0.6, musicMute: false, sfx: 0.8, voice: 0.9, subtitles: true, delay: 2, debug: false,
   transport: 'auto', roundSec: 99, touch: 'auto', simLat: 0, simJit: 0, simLoss: 0, lastRoom: '' },
 (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {} setVolumes({ music: settings.music, musicMute: settings.musicMute, sfx: settings.sfx, voice: settings.voice }); };
@@ -64,6 +64,7 @@ const RULESETS = {
 };
 const rulesCfg = () => (RULESETS[settings.rules] || RULESETS.classic).cfg;
 const N = FD.length;
+const GRID_COLS = Math.ceil(N / 2); // two rows on the select screen
 
 input.on('claim', ({ p, kind }) => toast(`${kind === 'xbox' ? 'XBOX CONTROLLER' : kind === 'ps' ? 'PLAYSTATION CONTROLLER' : 'CONTROLLER'} ASSIGNED TO P${p + 1}`));
 input.on('disconnect', (p) => { toast(`P${p + 1} CONTROLLER DISCONNECTED`, 240); if (screen && screen.onPadLost) screen.onPadLost(p); });
@@ -82,12 +83,12 @@ const TitleScreen = {
   draw() {
     backdrop(0.25);
     drawTextCO(c, 'QUAY CLASH', VIEW_W / 2, 30, PAL.fxY, PAL.ink, 4);
-    drawTextCO(c, 'PORT NSUO · SIX FIGHTERS · SEVEN ARENAS', VIEW_W / 2, 56, PAL.white, PAL.ink, 1);
+    drawTextCO(c, 'PORT NSUO · EIGHT FIGHTERS · TEN ARENAS', VIEW_W / 2, 56, PAL.white, PAL.ink, 1);
     for (let i = 0; i < N; i++) {
-      const x = 22 + i * 47;
+      const x = 14 + i * 37;
       panel(x, 74, 34, 34, PAL.ui1);
-      drawPortrait(c, FD[i].id, x + 1, 75, 'normal', i >= 3, 32);
-      drawTextC(c, FD[i].nick, x + 17, 112, FD[i].color);
+      drawPortrait(c, FD[i].id, x + 1, 75, 'normal', i >= N / 2, 32);
+      drawTextC(c, FD[i].nick, x + 17, 111 + (i % 2) * 7, FD[i].color); // staggered so long names don't collide
     }
     if ((this.t >> 5) & 1) drawTextCO(c, touch ? 'TAP TO START' : 'PRESS ENTER · OR A ON A CONTROLLER', VIEW_W / 2, 134, PAL.white, PAL.ink, 1);
     drawText(c, 'V' + GAME_VERSION, 4, VIEW_H - 8, PAL.grey);
@@ -125,7 +126,27 @@ const MainMenu = {
   },
 };
 
-// ── character select (6 fighters, 3×2 grid) ─────────────────────────────────
+// ── character select (8 fighters, 4×2 grid) ─────────────────────────────────
+// ── CPU difficulty (Arcade, Survival, Versus CPU) ──────────────────────────
+// progress = how far into a run you are (Arcade fight index, Survival wins / 2);
+// Versus CPU uses progress 1. Levels map to src/input/cpu.js (0..5).
+const DIFFICULTY = {
+  easy: { label: 'EASY', col: '#7ae060', base: 0, step: 0.25, cap: 1 },
+  normal: { label: 'NORMAL', col: '#ffffff', base: 0, step: 1, cap: 4 },
+  hard: { label: 'HARD', col: '#ffa03a', base: 2, step: 1, cap: 5 },
+  master: { label: 'MASTER', col: '#ff5a48', base: 5, step: 0, cap: 5 },
+};
+const DIFF_KEYS = Object.keys(DIFFICULTY);
+const diff = () => DIFFICULTY[settings.difficulty] || DIFFICULTY.normal;
+function cpuLevel(progress) { const d = diff(); return Math.min(d.cap, Math.floor(d.base + d.step * progress)); }
+function cycleDifficulty(dir) { settings.difficulty = DIFF_KEYS[(DIFF_KEYS.indexOf(settings.difficulty) + dir + DIFF_KEYS.length) % DIFF_KEYS.length]; saveSettings(); sfx.menu(); }
+// draws "◄ DIFFICULTY: HARD ►" centred at y
+function drawDifficulty(y, hint = true) {
+  const d = diff(), t = 'DIFFICULTY: ' + d.label;
+  drawTextC(c, t, VIEW_W / 2, y, d.col, 1, PAL.ink);
+  if (hint) { const w = textWidth(t) / 2 + 8; drawText(c, '<', VIEW_W / 2 - w - 4, y, PAL.grey); drawText(c, '>', VIEW_W / 2 + w, y, PAL.grey); }
+}
+
 class SelectScreen {
   constructor(mode, after) { this.mode = mode; this.after = after; }
   enter() {
@@ -141,7 +162,7 @@ class SelectScreen {
     const move = (sl, m) => {
       let cpos = this.cur[sl];
       if (m.left) cpos = (cpos + N - 1) % N; if (m.right) cpos = (cpos + 1) % N;
-      if (m.up || m.down) cpos = (cpos + 3) % N;
+      if (m.up || m.down) cpos = (cpos + GRID_COLS) % N;
       if (cpos !== this.cur[sl]) { this.cur[sl] = cpos; sfx.menu(); }
     };
     if (this.solo) {
@@ -178,17 +199,17 @@ class SelectScreen {
     const labels = { survival: 'SURVIVAL', local: 'VERSUS · ' + RULESETS[settings.rules].label, cpu: 'VERSUS CPU · ' + RULESETS[settings.rules].label, training: 'TRAINING', arcade: 'ARCADE', trials: 'COMBO TRIALS', tutorial: 'TUTORIAL' };
     title(labels[this.mode], 4);
     drawFighterGrid(this.cur, this.done, this.mode === 'local' ? ['P1', 'P2'] : this.pickBoth ? ['YOU', this.mode === 'cpu' ? 'CPU' : 'DUMMY'] : ['YOU', null], this.solo ? this.slot() : -1);
-    drawInfo(this.cur[0], 6, 92, PAL.p1);
-    if (this.mode === 'local' || this.pickBoth) drawInfo(this.cur[1], 164, 92, PAL.p2);
-    else drawControlsCard(0, 164, 92);
+    drawInfo(this.cur[0], 6, 96, PAL.p1);
+    if (this.mode === 'local' || this.pickBoth) drawInfo(this.cur[1], 164, 96, PAL.p2);
+    else drawControlsCard(0, 164, 96);
     const who = this.solo ? (this.pickBoth && this.done[0] ? (this.mode === 'cpu' ? 'PICK THE CPU FIGHTER' : 'PICK THE DUMMY') : 'PICK YOUR FIGHTER') : 'BOTH PLAYERS PICK · CONFIRM TO LOCK IN';
     drawTextC(c, who, VIEW_W / 2, VIEW_H - 9, PAL.white, 1, PAL.ink);
   }
 }
 function drawFighterGrid(cur, done, tags, active = -1) {
-  const cw = 46, ch = 36, x0 = VIEW_W / 2 - (3 * cw + 8) / 2, y0 = 20;
+  const cw = 46, ch = 34, x0 = VIEW_W / 2 - (GRID_COLS * cw + (GRID_COLS - 1) * 4) / 2, y0 = 18;
   for (let i = 0; i < N; i++) {
-    const x = x0 + (i % 3) * (cw + 4), y = y0 + ((i / 3) | 0) * (ch + 4);
+    const x = x0 + (i % GRID_COLS) * (cw + 4), y = y0 + ((i / GRID_COLS) | 0) * (ch + 4);
     panel(x, y, cw, ch, PAL.ui1);
     drawPortrait(c, FD[i].id, x + 7, y + 1, 'normal', false, 32);
     c.fillStyle = PAL.ink; c.fillRect(x, y + ch - 8, cw, 8); drawTextC(c, FD[i].nick, x + cw / 2, y + ch - 7, FD[i].color);
@@ -270,6 +291,7 @@ class VersusScreen {
     const q = quotesFor(a, b);
     if (this.t > 20) { panel(10, 116, 300, 22); drawTextC(c, q[0].toUpperCase(), VIEW_W / 2, 120, PAL.white); if (this.t > 70) drawTextC(c, q[1].toUpperCase(), VIEW_W / 2, 128, PAL.fxY); }
     drawTextC(c, STAGES[this.stage].name + ' · ' + STAGES[this.stage].sub, VIEW_W / 2, 150, PAL.bone);
+    if (['cpu', 'arcade', 'survival'].includes(this.mode)) drawDifficulty(160, false);
   }
 }
 
@@ -290,7 +312,7 @@ class MatchScreen {
     view.fx.reset(this.chars); view.resetCamera(this.state);
     music(STAGES[this.stage].music); startAmbience(STAGES[this.stage].amb); setLayer('final', false);
     this.paused = false; this.pauseMenu = null; this.post = null; this.padLost = -1;
-    this.cpu = ['cpu', 'arcade', 'survival'].includes(this.mode) ? makeCpu(1, this.extra.level ?? 1) : null;
+    this.cpu = ['cpu', 'arcade', 'survival'].includes(this.mode) ? makeCpu(1, this.extra.level ?? cpuLevel(1)) : null;
     this.bot = BOT ? [makeBot(1), makeBot(2)] : null;
     this.tr = { block: 1, stance: 0, act: 0, meter: 0, hitboxes: this.mode === 'training', frames: this.mode === 'training', inputs: this.mode !== 'local', blockTimer: 0, randomOn: false, refill: 0, last: null, measuring: null, hist: [] };
     if (this.mode === 'trial') { this.trial = this.extra.trial; this.chk = new TrialChecker(this.trial); this.applyTrialSetup(); this.tr.block = 0; this.tr.hitboxes = false; this.tr.frames = false; this.doneT = 0; }
@@ -552,14 +574,15 @@ class TrialMenu {
 class ArcadeRun {
   constructor(ch) {
     this.ch = ch;
-    this.ladder = [1, 2, 3, 4, 5, 0].map((k) => (ch + k) % N).filter((k) => k !== ch).slice(0, 5);
+    // five different opponents, spread across the roster (stride 3 visits everyone when N = 8)
+    this.ladder = [...new Set(Array.from({ length: N }, (_, k) => (ch + (k + 1) * 3) % N))].filter((k) => k !== ch).slice(0, 5);
     this.idx = 0;
   }
   enter() { music('select'); stopAmbience(); this.lost = false; this.menu = null; if (!this.greeted) { this.greeted = true; announce('ann.arcade'); } }
   stageFor(op) { const id = FD[op].id; const i = STAGES.findIndex((s) => s.home === id); return i >= 0 ? i : (this.idx + 1) % STAGES.length; }
   fight() {
     const op = this.ladder[this.idx], stage = this.stageFor(op);
-    go(new VersusScreen('arcade', [this.ch, op], stage, () => go(new MatchScreen('arcade', [this.ch, op], stage, { level: this.idx, onEnd: (w) => {
+    go(new VersusScreen('arcade', [this.ch, op], stage, () => go(new MatchScreen('arcade', [this.ch, op], stage, { level: cpuLevel(this.idx), onEnd: (w) => {
       if (w === 0) { this.idx++; if (this.idx >= this.ladder.length) go(new EndingScreen(this.ch)); else go(this); }
       else { this.lost = true; go(this); announce('ann.gameover'); this.menu = new Menu([{ label: 'CONTINUE', act: () => this.fight() }, { label: 'QUIT', act: () => go(MainMenu) }]); }
     } }))));
@@ -567,10 +590,12 @@ class ArcadeRun {
   update() {
     if (this.menu) { this.menu.update(); return; }
     const m = menuInput();
+    if (this.idx === 0 && (m.left || m.right)) cycleDifficulty(m.left ? -1 : 1);
     if (m.ok) { sfx.ok(); this.fight(); } else if (m.back) go(MainMenu);
   }
   draw() {
     backdrop(0.6); title('ARCADE · ' + FD[this.ch].nick, 6);
+    if (!this.menu) drawDifficulty(108, this.idx === 0);
     this.ladder.forEach((op, k) => {
       const x = 20 + k * 58, y = 40, cur = k === this.idx;
       panel(x, y, 46, 46, cur ? PAL.fxY : PAL.ui1);
@@ -584,17 +609,19 @@ class ArcadeRun {
 }
 // ── survival: endless one-round fights; health carries over ───────────────
 class SurvivalRun {
-  constructor(ch) { this.ch = ch; this.wins = 0; this.hp = null; this.seed = 7 + ch * 31; this.best = Number(localStorage.getItem('qc.survival.' + FD[ch].id) || 0); }
+  constructor(ch) { this.ch = ch; this.wins = 0; this.hp = null; this.seed = 7 + ch * 31; this.loadBest(); }
+  bestKey() { return 'qc.survival.' + FD[this.ch].id + (settings.difficulty === 'normal' ? '' : '.' + settings.difficulty); }
+  loadBest() { try { this.best = Number(localStorage.getItem(this.bestKey()) || 0); } catch { this.best = 0; } }
   rnd() { this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff; return this.seed / 0x7fffffff; }
   enter() { music('select'); stopAmbience(); if (!this.next) { this.pick(); announce('ann.survival'); } if (this.over && !this.saidOver) { this.saidOver = true; announce('ann.gameover'); } }
   pick() { let op; do { op = (this.rnd() * N) | 0; } while (op === this.ch); this.next = { op, stage: (this.wins + ((this.rnd() * 3) | 0)) % STAGES.length }; }
   fight() {
-    const { op, stage } = this.next, level = Math.min(4, (this.wins / 2) | 0);
+    const { op, stage } = this.next, level = cpuLevel((this.wins / 2) | 0);
     go(new MatchScreen('survival', [this.ch, op], stage, { level, cfg: { winsNeeded: 1, hpStart: [this.hp, null] }, onEnd: (w, st) => {
       if (w === 0) {
         this.wins++;
         const max = st.p[0].maxHp; this.hp = Math.min(max, st.p[0].hp + ((max * 0.2) | 0));
-        if (this.wins > this.best) { this.best = this.wins; try { localStorage.setItem('qc.survival.' + FD[this.ch].id, String(this.best)); } catch {} }
+        if (this.wins > this.best) { this.best = this.wins; try { localStorage.setItem(this.bestKey(), String(this.best)); } catch {} }
         this.pick(); go(this);
       } else { this.over = true; go(this); }
     } }));
@@ -602,6 +629,7 @@ class SurvivalRun {
   update() {
     const m = menuInput();
     if (this.over) { if (m.ok || m.back) go(MainMenu); return; }
+    if (this.wins === 0 && !this.hp && (m.left || m.right)) { cycleDifficulty(m.left ? -1 : 1); this.loadBest(); }
     if (m.ok) { sfx.ok(); this.fight(); } else if (m.back) go(MainMenu);
   }
   draw() {
@@ -616,7 +644,8 @@ class SurvivalRun {
     drawText(c, 'ARENA: ' + STAGES[this.next.stage].name, 116, 56, PAL.bone);
     drawText(c, 'YOUR HEALTH: ' + hp + ' / ' + FD[this.ch].hp, 116, 66, PAL.hpY);
     drawText(c, 'ONE ROUND · +20% HEALTH AFTER EACH WIN', 116, 78, PAL.grey);
-    drawText(c, 'CPU GETS TOUGHER EVERY 2 WINS', 116, 86, PAL.grey);
+    drawText(c, diff().step ? 'CPU GETS TOUGHER EVERY 2 WINS' : 'CPU STAYS AT ' + diff().label + ' LEVEL', 116, 86, PAL.grey);
+    drawDifficulty(124, this.wins === 0 && !this.hp);
     drawTextC(c, 'CONFIRM TO FIGHT', VIEW_W / 2 + 40, 98, PAL.white);
   }
 }
@@ -748,7 +777,7 @@ class RoomScreen {
     if (this.phase === 'fighter') {
       if (m.left || any.left) { r.setChar((r.me.ch + N - 1) % N); sfx.menu(); }
       if (m.right || any.right) { r.setChar((r.me.ch + 1) % N); sfx.menu(); }
-      if (m.up || m.down || any.up || any.down) { r.setChar((r.me.ch + 3) % N); sfx.menu(); }
+      if (m.up || m.down || any.up || any.down) { r.setChar((r.me.ch + GRID_COLS) % N); sfx.menu(); }
       if (ok) { this.phase = 'stage'; sfx.ok(); }
       else if (back) { r.leave(); activeRoom = null; go(OnlineMenu); return; }
     } else if (this.phase === 'stage') {
@@ -777,7 +806,7 @@ class RoomScreen {
     const cur = r.local === 0 ? [r.me.ch, r.them.ch] : [r.them.ch, r.me.ch];
     const done = r.local === 0 ? [this.phase !== 'fighter', r.them.ready] : [r.them.ready, this.phase !== 'fighter'];
     drawFighterGrid(cur, done, r.local === 0 ? ['YOU', 'THEM'] : ['THEM', 'YOU']);
-    drawInfo(r.me.ch, 6, 92, r.local === 0 ? PAL.p1 : PAL.p2);
+    drawInfo(r.me.ch, 6, 96, r.local === 0 ? PAL.p1 : PAL.p2);
     panel(164, 92, 150, 68);
     drawText(c, 'ARENA PROPOSALS', 168, 95, PAL.fxY);
     const nm = (st) => (st < 0 ? 'RANDOM' : STAGES[st].name);
@@ -955,6 +984,7 @@ const SettingsScreen = {
     const tog = (label, k, after) => ({ label, value: () => (settings[k] ? 'ON' : 'OFF'), act: () => { settings[k] = !settings[k]; saveSettings(); after && after(); } });
     this.menu = new Menu([
       vol('music'), tog('MUSIC MUTE', 'musicMute'), vol('sfx'), vol('voice'), tog('SUBTITLES', 'subtitles'),
+      { label: 'CPU DIFFICULTY', value: () => diff().label, act: (d) => cycleDifficulty(d || 1) },
       { label: 'VERSUS RULES', value: () => RULESETS[settings.rules].label, act: (d) => { const o = Object.keys(RULESETS); settings.rules = o[(o.indexOf(settings.rules) + (d || 1) + o.length) % o.length]; saveSettings(); } },
       { label: 'CINEMATIC CAMERA', value: () => ({ full: 'FULL', supers: 'SUPERS ONLY', off: 'OFF' }[settings.camera]), act: (d) => { const o = ['full', 'supers', 'off']; settings.camera = o[(o.indexOf(settings.camera) + (d || 1) + 3) % 3]; saveSettings(); } },
       tog('REDUCED FLASHING', 'reducedFlash'), tog('SCREEN SHAKE', 'shake'),

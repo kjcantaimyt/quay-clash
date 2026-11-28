@@ -470,6 +470,8 @@ export function activeHitbox(f) {
   if (f.mf <= m.startup || f.mf > m.startup + m.active) return null;
   return worldBox(f, m.hb);
 }
+// a move with `phase: [from, to]` passes through the opponent (no push collision) on those frames
+function phasing(f) { if (f.st !== S.ATTACK) return false; const m = FD[f.ch].moves[f.mv]; return !!(m && m.phase && f.mf >= m.phase[0] && f.mf <= m.phase[1]); }
 export function pushbox(f) {
   const fd = FD[f.ch];
   const air = f.y > 0;
@@ -742,7 +744,7 @@ function physics(s, ev) {
   const [a, b] = s.p;
   const sep = () => {
     const pa = pushbox(a), pb = pushbox(b);
-    if (overlap(pa, pb) && a.st !== S.THROWN && b.st !== S.THROWN) {
+    if (overlap(pa, pb) && a.st !== S.THROWN && b.st !== S.THROWN && !phasing(a) && !phasing(b)) {
       const ov = Math.min(pa.r, pb.r) - Math.max(pa.l, pb.l);
       const dirA = sign(a.x - b.x) || (a.face === 1 ? -1 : 1);
       return { ov, dirA };

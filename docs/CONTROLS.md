@@ -28,5 +28,7 @@
 - Yaw: Feedback › **Encore** (3 hits)
 - Kwame: Mallet Slam › **Second Swing**
 - Akua: Thorn Hedge › **Bramble Burst** (low)
+- Esi: Next Stop › **Door Slam** (after it connects; hits behind her)
+- Kofi: Keeper's Lantern › **Wick Burst** (after it connects, 2 hits)
 
 **Supers** are cinematic: when one connects, both fighters lock into a 5–8-hit sequence. The camera swings around to a **front shot** of the attacker, with strikes flying at the screen. It then swings to a **reverse shot** over the attacker's shoulder onto the opponent taking the hits, and swings back to the side view for the final launch. The HUD hides during the cutaway; the hit counter stays. To change the camera, go to Settings → CINEMATIC CAMERA (Full / Supers only / Off).

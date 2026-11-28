@@ -7,6 +7,8 @@
     "yaw":   { "name": "NANA YAW",  "voice": "Microsoft George", "pitch": "+6%",  "rate": "1.15" },
     "kwame": { "name": "KWAME",     "voice": "Microsoft George", "pitch": "-24%", "rate": "0.8" },
     "akua":  { "name": "AKUA",      "voice": "Microsoft Hazel",  "pitch": "+8%",  "rate": "0.85" },
+    "esi":   { "name": "ESI",       "voice": "Microsoft Susan",  "pitch": "+2%",  "rate": "1.25" },
+    "kofi":  { "name": "KOFI",      "voice": "Microsoft George", "pitch": "-18%", "rate": "0.85" },
     "ann":   { "name": "ANNOUNCER", "voice": "Microsoft Susan",  "pitch": "-12%", "rate": "0.95" }
   },
   "lines": {
@@ -46,6 +48,18 @@
     "akua.super":  ["Harvest season!"],
     "akua.win":    ["Everything grows in its time.", "Now, help me carry these baskets."],
 
+    "esi.intro":   ["Next stop! Who is getting down?", "Exact change only. Let's go."],
+    "esi.exert":   ["Hup!", "Ha!", "Yah!"],
+    "esi.hurt":    ["Ow!", "Ah!"],
+    "esi.super":   ["Full load!"],
+    "esi.win":     ["Your stop. Get down.", "Mate never misses a stop."],
+
+    "kofi.intro":  ["Steady now. Storms pass.", "I have seen worse weather than you."],
+    "kofi.exert":  ["Hm!", "Hah!", "Up!"],
+    "kofi.hurt":   ["Ugh!", "Oof!"],
+    "kofi.super":  ["Lighthouse!"],
+    "kofi.win":    ["Light stays on. Always.", "Log it in the book."],
+
     "ann.round1": ["Round one."], "ann.round2": ["Round two."], "ann.round3": ["Round three."], "ann.round4": ["Round four."], "ann.round5": ["Round five."],
     "ann.final":  ["Final round!"],
     "ann.fight":  ["Fight!"],
@@ -54,6 +68,7 @@
     "ann.time":   ["Time!"],
     "ann.draw":   ["Draw game."],
     "ann.win.ato": ["Anchor wins!"], "ann.win.adjoa": ["Spokes wins!"], "ann.win.efua": ["Live Wire wins!"],
-    "ann.win.yaw": ["Big Signal wins!"], "ann.win.kwame": ["Keel wins!"], "ann.win.akua": ["Green Thumb wins!"]
+    "ann.win.yaw": ["Big Signal wins!"], "ann.win.kwame": ["Keel wins!"], "ann.win.akua": ["Green Thumb wins!"],
+    "ann.win.esi": ["Fare wins!"], "ann.win.kofi": ["Beacon wins!"]
   }
 }

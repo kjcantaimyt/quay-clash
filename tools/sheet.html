@@ -4,11 +4,11 @@
 <style>body{background:#241c30;color:#f4f0e8;font:14px monospace;margin:16px}canvas{image-rendering:pixelated;display:block;margin:8px 0}</style></head>
 <body><h3>Baked pose sheets (drawn from code). Right-click → Save image to export PNG.</h3><div id="out"></div>
 <script type="module">
-import { sheet, SPRITE_ORIGIN } from '../src/render/sprites.js';
+import { sheet, SPRITE_ORIGIN, CAST_IDS } from '../src/render/sprites.js';
 import { drawPortrait } from '../src/render/portraits.js';
 const out = document.getElementById('out');
 const zoom = Number(new URLSearchParams(location.search).get('zoom') || 3);
-for (const id of ['ato', 'adjoa', 'efua', 'yaw', 'kwame', 'akua']) {
+for (const id of new URLSearchParams(location.search).get('id') ? [new URLSearchParams(location.search).get('id')] : CAST_IDS) {
   const frames = sheet(id), cols = 10, cell = 72;
   const cv = document.createElement('canvas'); cv.width = cols * cell; cv.height = Math.ceil(frames.length / cols) * cell + 40;
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;

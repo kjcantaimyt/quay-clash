@@ -29,6 +29,14 @@ export const BIOS = [
     lines: ['Grows peppers, okra and garden eggs', 'in old tyres on a roof above the', 'market. Sells to every chop bar.'],
     style: 'TRAPS + PLANNING', plan: 'Seed a Vine Trap where they must walk, then punish.',
     weak: 'Sprout is visible for 45f; low health.', combo: 'TRAP > 2L > 5H > DOWN+S' },
+  { id: 'esi', name: 'ESI BOATENG', nick: 'FARE', age: 29, job: 'TROTRO MATE',
+    lines: ['Hangs off the side door of the "God', 'Never Sleeps" trotro, calling stops', 'and counting change at full speed.'],
+    style: 'RUSHDOWN + CROSS-UPS', plan: 'Next Stop runs through them and hits from behind; mix it with low kicks.',
+    weak: 'Low health; a whiffed run is a free punish.', combo: '2L > 5H > S (> S)' },
+  { id: 'kofi', name: 'KOFI ANSAH', nick: 'BEACON', age: 58, job: 'LIGHTHOUSE KEEPER',
+    lines: ['Keeps the red-and-white light on', 'Old Quay burning. Has logged every', 'storm and every ship for 30 years.'],
+    style: 'ZONING + OVERHEADS', plan: 'Lamp Sweep at head height; flare the jumpers, lantern the crouchers.',
+    weak: 'Slow walk; the beam is ducked under.', combo: '5L > 5H > S' },
 ];
 
 // Rivalry exchanges (first line: left fighter, second: right fighter)
@@ -48,6 +56,19 @@ const R = {
   'yaw-kwame': ['Kwame! One interview for the Friday show.', 'Talk is cheap. Canoes are not.'],
   'yaw-akua': ['Auntie Akua, the listeners want your secret.', 'The secret is minding my own business.'],
   'kwame-akua': ['Akua, your vines are in my wawa logs again.', 'Your logs are in my vines, Kwame.'],
+  'ato-esi': ['Your trotro parks across my gym door every morning.', 'Then train faster, Coach. We leave at seven.'],
+  'adjoa-esi': ['You squeezed me into the gutter on the Ring Road!', 'Bicycles ride the gutter. That is the law of the road.'],
+  'efua-esi': ['Your driver hooked a lamp post again.', 'The lamp post moved, Efua. I saw it.'],
+  'yaw-esi': ['Esi! Give my listeners the traffic report.', 'Traffic is bad. Same as yesterday. Pay me.'],
+  'kwame-esi': ['You charge my apprentices double fare.', 'Your apprentices carry half a canoe on my roof.'],
+  'akua-esi': ['My pepper sacks rode your roof and came back short.', 'The road takes its share, Auntie.'],
+  'ato-kofi': ['Kofi, your light shines straight into my ring.', 'Thirty years it shone before your ring, Ato.'],
+  'adjoa-kofi': ['Uncle Kofi, the lighthouse stairs are no place for a bike.', 'Then stop delivering up them.'],
+  'efua-kofi': ['Your lamp pulls more power than the whole fish market.', 'My lamp keeps the boats off your cranes.'],
+  'yaw-kofi': ['One interview, Kofi. One. About the storms.', 'Come up the stairs and ask. All 210 of them.'],
+  'kwame-kofi': ['Your light shows the boats where my beach is.', 'It shows them where your rocks are, old friend.'],
+  'akua-kofi': ['Your gulls are eating my garden eggs.', 'They are not my gulls, Akua. They visit.'],
+  'esi-kofi': ['Lighthouse man! Fare is double past the fort.', 'I walk, young lady. I have always walked.'],
 };
 const MIRROR = {
   ato: ['Another old man in a red jacket?', 'Show me your guard.'],
@@ -56,6 +77,8 @@ const MIRROR = {
   yaw: ['Two hosts, one frequency.', 'Clear the air.'],
   kwame: ['Same hands, same hammer.', 'Different wood.'],
   akua: ['Two gardeners on one roof?', 'Only one of us is pruning today.'],
+  esi: ['Two mates, one door.', 'Only one of us is calling the stops.'],
+  kofi: ['Two keepers, one light.', 'Then one of us goes home.'],
 };
 export function quotesFor(a, b) {
   const ia = BIOS[a].id, ib = BIOS[b].id;
@@ -73,6 +96,8 @@ export const ENDINGS = {
   yaw: ['Nsuo FM broadcast the final bout live to every speaker in the city.', 'The call-in lines stayed busy until sunrise.', 'He still has not let anyone else get a word in.'],
   kwame: ['He launched a new canoe on Monday, painted with a line from the fight.', 'Ato got his timber. Adjoa got her lagoon boat. Nobody hurried.', 'The canoe is called "Slow Wins".'],
   akua: ['She spent the prize on water tanks for three rooftops on her street.', 'Every chop bar in Old Quay now buys her peppers first.', 'Ato pays in skipping lessons for her grandchildren.'],
+  esi: ['She bought her own trotro, painted "NEXT STOP: CHAMPION" across the back.', 'Ato rides it to the gym every morning and still argues the fare.', 'It always leaves at seven. Exactly.'],
+  kofi: ['The prize paid for a new lens, the first since the old one cracked in a storm.', 'The light now reaches the lagoon stilts, where it never did before.', 'He logged the fight in the keeper\'s book, between two weather reports.'],
 };
 
 // Signature power / special descriptions shown in move lists (inputs added at runtime)
@@ -83,4 +108,6 @@ export const SPECIAL_NOTES = {
   yaw: { sp: 'Signature: sound pulse rolls along the floor. Jumpable.', spF: 'Point-blank feedback blast, big pushback.', spD: 'Hopping overhead mic drop.', su: 'A tall broadcast wave across the screen.' },
   kwame: { sp: 'Signature: timber barrier, stops 3 hits, rots in 2s.', spF: 'Slow, huge command throw (beats guard).', spD: 'Overhead mallet slam.', su: 'Unblockable super grab.' },
   akua: { sp: 'Signature: seed a vine trap; arms after a visible sprout.', spF: 'Arcing pepper pod.', spD: 'Thorn hedge anti-air.', su: 'A wave of vines along the floor. Jumpable.' },
+  esi: { sp: 'Signature: sprint through them, back elbow from behind. Special again: Door Slam.', spF: 'Lobbed coin purse; an overhead, block it standing.', spD: 'Rising knee anti-air.', su: 'Packed-trotro rush.' },
+  kofi: { sp: 'Signature: head-height lamp beam. Crouch under it.', spF: 'Flare up at jumpers.', spD: 'Slow overhead lantern. Special again: Wick Burst.', su: 'The lighthouse beam crosses the screen.' },
 };

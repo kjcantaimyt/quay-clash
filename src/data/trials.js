@@ -41,6 +41,18 @@ export const TRIALS = {
     { lvl: 'ADVANCED', name: 'Harvest the snare', tip: 'Snare them at range, then Forward+Special: the pepper pod arcs down onto them while they are stuck.', seq: ['trap', 'spF'], gap: 90, solution: ['sp', 'waitsnare', 'spF'] },
     { lvl: 'ADVANCED', name: 'Harvest season', tip: 'Full meter: 2L, 5L, 5H, Super.', seq: ['2L', '5L', '5H', 'su'], gap: 24, setup: { meter: 1 }, solution: ['2L', '5L', '5H', 'su'] },
   ],
+  esi: [
+    { lvl: 'BEGINNER', name: 'Next stop', tip: 'Light, Heavy, then Special: she runs through and elbows them from behind.', seq: ['5L', '5H', 'sp'], gap: 24, solution: ['5L', '5H', 'sp'] },
+    { lvl: 'BEGINNER', name: 'Exact change', tip: 'From mid range, Forward+Special lobs the coin purse onto them.', seq: ['spF'], gap: 100, solution: ['spF', 'wait60'] },
+    { lvl: 'ADVANCED', name: 'Kerb to roof', tip: 'Crouch light, light, then Down+Special for the rising knee.', seq: ['2L', '5L', 'spD'], gap: 22, solution: ['2L', '5L', 'spD'] },
+    { lvl: 'ADVANCED', name: 'Full load', tip: 'Full meter: 2L, 5L, then Super.', seq: ['2L', '5L', 'su'], gap: 22, setup: { meter: 1 }, solution: ['2L', '5L', 'su'] },
+  ],
+  kofi: [
+    { lvl: 'BEGINNER', name: 'Lamp sweep', tip: 'Special sends the beam at head height. They are standing, so it hits.', seq: ['sp'], gap: 90, solution: ['sp', 'wait80'] },
+    { lvl: 'BEGINNER', name: 'Long arm of the light', tip: 'Lamp poke, telescope swing, then Special.', seq: ['5L', '5H', 'sp'], gap: 28, solution: ['5L', '5H', 'sp'] },
+    { lvl: 'ADVANCED', name: 'Bread and butter', tip: 'Crouch light, light, heavy, Special.', seq: ['2L', '5L', '5H', 'sp'], gap: 24, solution: ['2L', '5L', '5H', 'sp'] },
+    { lvl: 'ADVANCED', name: 'Lighthouse', tip: 'Full meter: 2L, 5H, then Super as the swing hits.', seq: ['2L', '5H', 'su'], gap: 24, setup: { meter: 1 }, solution: ['2L', '5H', 'su'] },
+  ],
 };
 
 // Checks hit events against a trial. Feed every frame's events (player 0 = you).

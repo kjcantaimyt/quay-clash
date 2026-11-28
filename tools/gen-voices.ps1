@@ -21,13 +21,15 @@ foreach ($p in $cfg.lines.PSObject.Properties) {
   $s = $cfg.speakers.$spk
   $i = 0
   foreach ($text in $p.Value) {
+    $out = Join-Path $outDir "$id.$i.wav"
+    if ((Test-Path $out) -and -not $env:QC_REGEN) { $i++; continue }  # keep existing renders unless QC_REGEN is set
     $safe = [System.Security.SecurityElement]::Escape($text)
     $ssml = "<speak version=`"1.0`" xmlns=`"http://www.w3.org/2001/10/synthesis`" xml:lang=`"en-GB`"><voice name=`"$($s.voice)`"><prosody pitch=`"$($s.pitch)`" rate=`"$($s.rate)`">$safe</prosody></voice></speak>"
     $stream = Await ($synth.SynthesizeSsmlToStreamAsync($ssml)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
     $reader = New-Object Windows.Storage.Streams.DataReader($stream.GetInputStreamAt(0))
     $null = Await ($reader.LoadAsync([uint32]$stream.Size)) ([uint32])
     $bytes = New-Object byte[] $stream.Size; $reader.ReadBytes($bytes)
-    [IO.File]::WriteAllBytes((Join-Path $outDir "$id.$i.wav"), $bytes)
+    [IO.File]::WriteAllBytes($out, $bytes)
     $i++; $count++
   }
 }

@@ -423,6 +423,146 @@
     "dur": 2.93
    }
   ],
+  "esi.intro": [
+   {
+    "file": "esi.intro.0.wav",
+    "text": "Next stop! Who is getting down?",
+    "speaker": "ESI",
+    "dur": 2.56
+   },
+   {
+    "file": "esi.intro.1.wav",
+    "text": "Exact change only. Let's go.",
+    "speaker": "ESI",
+    "dur": 2.4
+   }
+  ],
+  "esi.exert": [
+   {
+    "file": "esi.exert.0.wav",
+    "text": "Hup!",
+    "speaker": "ESI",
+    "dur": 0.42
+   },
+   {
+    "file": "esi.exert.1.wav",
+    "text": "Ha!",
+    "speaker": "ESI",
+    "dur": 0.3
+   },
+   {
+    "file": "esi.exert.2.wav",
+    "text": "Yah!",
+    "speaker": "ESI",
+    "dur": 0.27
+   }
+  ],
+  "esi.hurt": [
+   {
+    "file": "esi.hurt.0.wav",
+    "text": "Ow!",
+    "speaker": "ESI",
+    "dur": 0.23
+   },
+   {
+    "file": "esi.hurt.1.wav",
+    "text": "Ah!",
+    "speaker": "ESI",
+    "dur": 0.22
+   }
+  ],
+  "esi.super": [
+   {
+    "file": "esi.super.0.wav",
+    "text": "Full load!",
+    "speaker": "ESI",
+    "dur": 0.58
+   }
+  ],
+  "esi.win": [
+   {
+    "file": "esi.win.0.wav",
+    "text": "Your stop. Get down.",
+    "speaker": "ESI",
+    "dur": 1.98
+   },
+   {
+    "file": "esi.win.1.wav",
+    "text": "Mate never misses a stop.",
+    "speaker": "ESI",
+    "dur": 1.4
+   }
+  ],
+  "kofi.intro": [
+   {
+    "file": "kofi.intro.0.wav",
+    "text": "Steady now. Storms pass.",
+    "speaker": "KOFI",
+    "dur": 2.64
+   },
+   {
+    "file": "kofi.intro.1.wav",
+    "text": "I have seen worse weather than you.",
+    "speaker": "KOFI",
+    "dur": 1.67
+   }
+  ],
+  "kofi.exert": [
+   {
+    "file": "kofi.exert.0.wav",
+    "text": "Hm!",
+    "speaker": "KOFI",
+    "dur": 0.54
+   },
+   {
+    "file": "kofi.exert.1.wav",
+    "text": "Hah!",
+    "speaker": "KOFI",
+    "dur": 0.35
+   },
+   {
+    "file": "kofi.exert.2.wav",
+    "text": "Up!",
+    "speaker": "KOFI",
+    "dur": 0.32
+   }
+  ],
+  "kofi.hurt": [
+   {
+    "file": "kofi.hurt.0.wav",
+    "text": "Ugh!",
+    "speaker": "KOFI",
+    "dur": 0.21
+   },
+   {
+    "file": "kofi.hurt.1.wav",
+    "text": "Oof!",
+    "speaker": "KOFI",
+    "dur": 0.61
+   }
+  ],
+  "kofi.super": [
+   {
+    "file": "kofi.super.0.wav",
+    "text": "Lighthouse!",
+    "speaker": "KOFI",
+    "dur": 0.73
+   }
+  ],
+  "kofi.win": [
+   {
+    "file": "kofi.win.0.wav",
+    "text": "Light stays on. Always.",
+    "speaker": "KOFI",
+    "dur": 2.5
+   },
+   {
+    "file": "kofi.win.1.wav",
+    "text": "Log it in the book.",
+    "speaker": "KOFI",
+    "dur": 0.96
+   }
+  ],
   "ann.round1": [
    {
     "file": "ann.round1.0.wav",
@@ -557,6 +697,22 @@
     "text": "Green Thumb wins!",
     "speaker": "ANNOUNCER",
     "dur": 1.33
+   }
+  ],
+  "ann.win.esi": [
+   {
+    "file": "ann.win.esi.0.wav",
+    "text": "Fare wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.89
+   }
+  ],
+  "ann.win.kofi": [
+   {
+    "file": "ann.win.kofi.0.wav",
+    "text": "Beacon wins!",
+    "speaker": "ANNOUNCER",
+    "dur": 0.99
    }
   ]
  }

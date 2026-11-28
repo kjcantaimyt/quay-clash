@@ -54,7 +54,7 @@ async function pair(stage, chars, seed) {
   });
 }
 
-const runs = STAGES.map((st, i) => pair(st, [i % 6, (i + 3) % 6], 100 + i * 7).then((r) => { console.log(
+const runs = STAGES.map((st, i) => pair(st, [i % 8, (i + 3) % 8], 100 + i * 7).then((r) => { console.log(
   `${r.desync ? 'FAIL' : 'PASS'} arena ${st} room ${r.code} chars=${r.chars.map((c) => FD[c].id)} 2 matches (rematch ok) final wins=${r.matches[0].wins} ` +
   `stage agreed host=${r.matches[0].stageInState} guest=${r.matches[0].guestStage} hashes=${r.hashes} rollbacks=${r.rollbacks} maxRb=${r.maxRb} ` +
   `supers=${r.supers} specials=${r.specials} ${r.secs}s` + (r.desync ? ' DESYNC ' + JSON.stringify(r.desync) : '')); return r; }));
