@@ -4,6 +4,8 @@ An original 8-bit-style 2D fighting game set in **Port Nsuo**, a fictional Atlan
 
 It runs in any modern browser, needs no install, and plays with keyboard, controller or touch. It includes rollback netcode for online matches.
 
+**▶ Play it now: https://kjcantaimyt.github.io/quay-clash/**
+
 ## The fighters
 
 | Fighter | Who they are | Style | Signature power | Super |
