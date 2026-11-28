@@ -1,0 +1,33 @@
+# Render Blueprint: one web service running server.js, with a persistent disk
+# for the accounts/saves database. In Render: New → Blueprint → pick this repo.
+# Secrets marked `sync: false` are entered in the Render dashboard, never here.
+services:
+  - type: web
+    name: quay-clash
+    runtime: node
+    plan: starter            # a paid instance is required for a persistent disk
+    buildCommand: node --version
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: quay-clash-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: QC_DB
+        value: /var/data/quayclash.json
+      - key: PUBLIC_URL          # your service URL, e.g. https://quay-clash.onrender.com
+        sync: false
+      - key: STRIPE_SECRET_KEY   # sk_test_... (test mode). Leave empty to keep coin packs off.
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY      # for password-reset emails
+        sync: false
+      - key: MAIL_FROM           # e.g. Quay Clash <noreply@your-domain.com>
+        sync: false

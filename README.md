@@ -60,6 +60,8 @@ node tests/run-all.mjs
 
 ## Accounts, saves and payments (server)
 
+**To put the server online** (so accounts and coin packs work for everyone), follow [docs/DEPLOY.md](docs/DEPLOY.md). A Render blueprint (`render.yaml`) and a `Dockerfile` are included. In production the server needs `PUBLIC_URL`, keeps the free test checkout **off**, sends reset emails through Resend, and refuses live Stripe keys until you opt in.
+
 Accounts, cloud saves and coin packs need the game server: `node server.js`. It stores everything in `data/quayclash.json`, which is kept out of Git, so back it up. The static GitHub Pages copy runs in **guest mode** (saves in the browser only, no coin packs).
 
 **How it's secured**

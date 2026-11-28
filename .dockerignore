@@ -1,0 +1,6 @@
+.git
+data
+tools/voice-raw
+*.zip
+.env
+.claude

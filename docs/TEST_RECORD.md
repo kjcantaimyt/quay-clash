@@ -107,3 +107,20 @@ Controller-only flow: launch → A claims P1 → menu → pad 2 A claims P2 and 
   - Real Stripe test-mode checkout (needs your `sk_test_` key and `stripe listen`).
   - Real email delivery (dev outbox only).
   - Playing the campaign through by hand (the browser runs forced the KO).
+
+# v1.5.1: deployment setup (tested 2026-11-28)
+- **Added:** `render.yaml` (web service, 1 GB persistent disk at /var/data, health check), `Dockerfile`, `.env.example` and `docs/DEPLOY.md`.
+- **Production hardening:**
+  - `PUBLIC_URL` is required, and reset links never use the request's Host header.
+  - The built-in test checkout is off unless `ALLOW_TEST_CHECKOUT=1`.
+  - Reset links aren't stored in the database.
+  - Password-reset emails go through Resend.
+  - `X-Forwarded-*` headers are trusted only with `TRUST_PROXY=1`.
+  - Static files send `Referrer-Policy: no-referrer` and `nosniff`.
+- **`tests/production.test.mjs` checks 12 things, all PASS:**
+  - It refuses to start without PUBLIC_URL, and refuses a live Stripe key.
+  - Payments are off by default, the test checkout returns 404, and checkout returns 503.
+  - The cookie is Secure, HttpOnly and SameSite=Lax.
+  - Forgot-password gives a generic reply, the dev outbox is hidden, and no reset link is stored.
+  - Security headers are present, and the Stripe webhook is refused without a secret.
+- **Not tested:** an actual Render deploy, Resend delivery and Stripe test checkout. These need the owner's accounts and keys (steps in docs/DEPLOY.md).

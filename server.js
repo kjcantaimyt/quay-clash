@@ -29,7 +29,9 @@ const server = http.createServer(async (req, res) => {
   if (!file.startsWith(ROOT) || file.includes(`${path.sep}.`)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
-    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache',
+      // reset tokens travel in the URL: never leak them in Referer; don't let browsers guess file types
+      'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' });
     res.end(data);
   });
 });

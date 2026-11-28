@@ -18,8 +18,14 @@
 //   STRIPE_WEBHOOK_SECRET  whsec_… used to verify Stripe webhooks.
 //   PAYMENTS=off           disables coin packs. Without a Stripe key the built-in
 //                          TEST CHECKOUT is used (no real money, clearly labelled).
-//   NODE_ENV=production    hides the dev mail outbox and dev-only helpers.
-//   PUBLIC_URL             base URL for links in emails and checkout redirects.
+//   NODE_ENV=production    hides the dev mail outbox and dev-only helpers, requires
+//                          PUBLIC_URL, and turns the built-in test checkout OFF unless
+//                          ALLOW_TEST_CHECKOUT=1 (otherwise anyone could mint free coins).
+//   PUBLIC_URL             base URL for links in emails and checkout redirects (e.g.
+//                          https://quay-clash.onrender.com). Never taken from the request
+//                          in production, so reset links can't be pointed at another site.
+//   RESEND_API_KEY, MAIL_FROM  send password-reset emails through Resend (resend.com).
+//   TRUST_PROXY=1          trust X-Forwarded-For / -Proto from the host's proxy (Render etc.).
 //   QC_DB                  database file (default data/quayclash.json).
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -34,7 +40,11 @@ export function createApi({ root, port }) {
   const db = new Db(process.env.QC_DB || path.join(root, 'data', 'quayclash.json'));
   const stripeKey = process.env.STRIPE_SECRET_KEY || '';
   if (stripeKey && !stripeKey.startsWith('sk_test_') && process.env.STRIPE_ALLOW_LIVE !== '1') throw new Error('Refusing a live Stripe key. Use an sk_test_ key, or set STRIPE_ALLOW_LIVE=1 when you are ready.');
-  const PAY = process.env.PAYMENTS === 'off' ? 'off' : stripeKey ? 'stripe' : 'test';
+  const PAY = process.env.PAYMENTS === 'off' ? 'off' : stripeKey ? 'stripe' : (DEV || process.env.ALLOW_TEST_CHECKOUT === '1') ? 'test' : 'off';
+  if (!DEV && !process.env.PUBLIC_URL) throw new Error('Set PUBLIC_URL (e.g. https://your-app.onrender.com) before running with NODE_ENV=production.');
+  if (stripeKey && !process.env.STRIPE_WEBHOOK_SECRET) console.warn('[payments] STRIPE_WEBHOOK_SECRET is not set: coin packs will never be credited until it is.');
+  if (!DEV && !process.env.RESEND_API_KEY) console.warn('[mail] RESEND_API_KEY is not set: password-reset emails cannot be sent.');
+  const TRUST_PROXY = process.env.TRUST_PROXY === '1';
   const TEST_SECRET = process.env.TEST_WEBHOOK_SECRET || 'whsec_local_' + crypto.randomBytes(16).toString('hex');
 
   // ── helpers ──
@@ -46,7 +56,7 @@ export function createApi({ root, port }) {
   const normEmail = (e) => String(e || '').trim().toLowerCase();
   const validEmail = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e);
   const err = (status, code, message) => Object.assign(new Error(message), { status, code });
-  const baseUrl = (req) => process.env.PUBLIC_URL || `${(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host}`;
+  const baseUrl = (req) => (process.env.PUBLIC_URL || `${(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers.host}`).replace(/\/$/, '');
 
   const limits = new Map();
   function rate(key, max, windowMs) {
@@ -57,7 +67,7 @@ export function createApi({ root, port }) {
   setInterval(() => { const t = now(); for (const [k, e] of limits) if (e.reset < t) limits.delete(k); }, 60e3).unref();
 
   function cookieFor(req, token, maxAge) {
-    const secure = process.env.COOKIE_SECURE === '1' || String(req.headers['x-forwarded-proto'] || '').startsWith('https');
+    const secure = process.env.COOKIE_SECURE === '1' || (TRUST_PROXY && String(req.headers['x-forwarded-proto'] || '').startsWith('https')) || String(process.env.PUBLIC_URL || '').startsWith('https');
     return `qc_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
   }
   function sessionUser(req) {
@@ -78,6 +88,18 @@ export function createApi({ root, port }) {
   const replayed = (u, rid) => (rid && u.recent && u.recent[rid]) || null;
   function remember(x, rid, result) { if (!rid) return; x.recent = x.recent || {}; x.recent[rid] = result; const k = Object.keys(x.recent); if (k.length > 30) delete x.recent[k[0]]; }
   function unlocked(u, levelId) { const i = levelIndex(levelId); return i === 0 || (i > 0 && !!u.progress.cleared[LEVELS[i - 1].id]); }
+
+  // ── mail (password resets) ──
+  async function sendMail(to, subject, text) {
+    const key = process.env.RESEND_API_KEY;
+    if (!key) return false;
+    try {
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.MAIL_FROM || 'Quay Clash <onboarding@resend.dev>', to: [to], subject, text }) });
+      if (!r.ok) { console.error('[mail] send failed:', r.status, (await r.text()).slice(0, 200)); return false; }
+      return true;
+    } catch (e) { console.error('[mail] send failed:', e.message); return false; }
+  }
 
   // ── payments: credit exactly once ──
   function creditOrder(d, orderId, { amount, currency, via }) {
@@ -147,7 +169,7 @@ export function createApi({ root, port }) {
   const json = (res, status, obj, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }); res.end(JSON.stringify(obj)); };
   const html = (res, status, body) => { res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY' }); res.end(body); };
   const redirect = (res, to) => { res.writeHead(303, { location: to, 'cache-control': 'no-store' }); res.end(); };
-  const ip = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const ip = (req) => String((TRUST_PROXY && req.headers['x-forwarded-for']) || req.socket.remoteAddress || '').split(',')[0].trim();
 
   // ── routes ──
   async function handle(req, res, url) {
@@ -211,14 +233,19 @@ export function createApi({ root, port }) {
     if (p === '/api/password/forgot' && method === 'POST') {
       rate('forgot:' + ip(req), 5, 3600e3);
       const email = normEmail(body.email), uid = db.data.emails[email];
-      if (uid) db.tx((d) => {
-        const token = rid(24);
-        d.resets[sha(token)] = { uid, exp: now() + 30 * 60e3 };
-        const link = `${baseUrl(req)}/?reset=${token}`;
-        d.outbox.push({ to: email, subject: 'Reset your Quay Clash password', body: `Use this link within 30 minutes to choose a new password:\n${link}\nIf you didn't ask for this, ignore this email.`, link: DEV ? link : undefined, ts: now() });
-        if (d.outbox.length > 50) d.outbox.shift();
+      if (uid) {
+        const token = rid(24), link = `${baseUrl(req)}/?reset=${token}`;
+        const subject = 'Reset your Quay Clash password';
+        const text = `Someone (hopefully you) asked to reset the password for your Quay Clash account.\n\nUse this link within 30 minutes to choose a new password:\n${link}\n\nIf you didn't ask for this, you can ignore this email.`;
+        db.tx((d) => {
+          d.resets[sha(token)] = { uid, exp: now() + 30 * 60e3 };
+          // the dev outbox keeps the link for local testing; production keeps only a delivery record
+          d.outbox.push(DEV ? { to: email, subject, body: text, link, ts: now() } : { to: email, subject, ts: now() });
+          if (d.outbox.length > 50) d.outbox.shift();
+        });
         if (DEV) console.log(`[mail → ${email}] password reset: ${link}`);
-      });
+        sendMail(email, subject, text); // fire and forget; the reply must not reveal whether the account exists
+      }
       // same reply either way, so this can't be used to discover accounts
       return json(res, 200, { ok: true, message: 'If that email has an account, a reset link is on its way.' });
     }
